@@ -1,0 +1,133 @@
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-overlay[hidden] {
+    display: none;
+}
+
+.modal-content {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 400px;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+}
+
+#close-auth-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    border: none;
+    background: white;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.auth-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 8px;
+    border: 1px solid lightgray;
+    background: whitesmoke;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.tab-btn.active {
+    background: #2563eb;
+    color: white;
+    border-color: #2563eb;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 12px;
+}
+
+.form-group input,
+.form-group select {
+    padding: 8px;
+    border: 1px solid lightgray;
+    border-radius: 6px;
+}
+
+.btn-submit {
+    width: 100%;
+    padding: 10px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.pw-rules {
+    list-style: none;
+    padding: 0;
+    margin: 4px 0 12px;
+    font-size: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.pw-rules .valid {
+    color: #16a34a;
+}
+
+.pw-rules .invalid {
+    color: #dc2626;
+}
+
+#login-error-msg {
+    display: block;
+    color: #dc2626;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+#login-error-msg[hidden] {
+    display: none;
+}
+
+.validation-msg {
+    font-size: 0.8rem;
+    min-height: 14px;
+}
+
+.validation-msg.valid {
+    color: #16a34a;
+    font-weight: 600;
+}
+
+.validation-msg.invalid {
+    color: #dc2626;
+}
+
+input.is-valid,
+select.is-valid {
+    border-color: #16a34a;
+}
+
+input.is-invalid,
+select.is-invalid {
+    border-color: #dc2626;
+}

@@ -1,15 +1,201 @@
 <!DOCTYPE html>
-<html lang='en'>
+<html lang='el'>
 <head>
     <title>Tsigkounis.gr</title>
     <link rel="stylesheet" href="style.css" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 </head>
 <body>
     <header class="site-header">
         <h1>Tsigkounis.gr</h1>
-        <button type="button" 
+        <button type="button" id="open-auth-btn">Σύνδεση ή Εγγραφή</button>
     </header>
+
+    <main>
+        <div class="table">
+            <table id="user-table">
+                <thead>
+                    <tr>
+                        <th>Όνομα</th>
+                        <th>Επώνυμο</th>
+                        <th>e-Mail</th>
+                        <th>Ρόλος</th>
+                        <th>Ημ. Εγγραφής</th>
+                        <th>Ενέργειες</th>
+                    </tr>
+                </thead>
+                <tbody id="user-body">
+
+                </tbody>
+            </table>
+        </div>
+    </main>
+    <div id="auth-modal" class="modal-overlay" hidden>
+        <div class="modal-content">
+            <button type="button" id="close-auth-btn">&times;</button>
+            <h2>Σύνδεση / Εγγραφή</h2>
+
+            <div class="auth-tabs">
+                <button type="button" class="tab-btn active" id="tab-login">Σύνδεση</button>
+                <button type="button" class="tab-btn" id="tab-register">Εγγραφή</button>
+            </div>
+
+            <!-- login form -->
+            <form id="login-form" novalidate>
+                <div class="form-group">
+                    <label for="login-email">e-Mail</label>
+                    <input type="email" id="login-email" required placeholder="user@example.com" />
+                    <small class="validation-msg" id="login-email-msg"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" required placeholder="Κωδικός πρόσβασης" />
+                    <small class="validation-msg" id="login-password-msg"></small>
+                </div>
+
+                <small class="validation-msg invalid" id="login-error-msg" hidden>Το e-mail / κωδικός πρόσβασης είναι εσφαλμένα</small>
+                
+                <button type="submit" class="btn-submit">Είσοδος</button>
+            </form>
+
+            <!-- register form -->
+            <form id="register-form" novalidate hidden>
+                <input type="hidden" id="edit-user-id" />
+
+                <div class="form-group">
+                    <label for="firstName">Όνομα</label>
+                    <input
+                        type="text"
+                        id="firstName"
+                        required
+                        pattern="^[Α-Ω]+(?:[ \-][Α-Ω]+)*$"
+                        placeholder="π.χ. ΓΕΩΡΓΙΟΣ"
+                        autocomplete="off"
+                    />
+                    <small class="validation-msg" id="firstName-msg"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="lastName">Επώνυμο</label>
+                    <input
+                        type="text"
+                        id="lastName"
+                        required
+                        pattern="^[Α-Ω]+(?:[ \-][Α-Ω]+)*$"
+                        placeholder="π.χ. ΠΑΠΑΔΟΠΟΥΛΟΣ"
+                        autocomplete="off"
+                    />
+                    <small class="validation-msg" id="lastName-msg"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">e-Mail</label>
+                    <input
+                        type="email"
+                        id="email"
+                        required
+                        placeholder="user@example.com"
+                        autocomplete="off"
+                    />
+                    <small class="validation-msg" id="email-msg"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="role">Ρόλος</label>
+                    <select id="role" required>
+                        <option value="">Επιλέξτε ρόλο:</option>
+                        <option value="Admin">Admin</option>
+                        <option value="User">User</option>
+                    </select>
+                    <small class="validation-msg" id="role-msg"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="regDate">Ημερομηνία εγγραφής</label>
+                    <input type="date" id="regDate" required disabled />
+                    <small class="validation-msg" id="regDate-msg"></small>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        required
+                        minlength="8"
+                        pattern="^(?=.*[A-Za-zΑ-Ωα-ω])(?=.*\d)(?=.*[!@#$%^&*]).{8,}$"
+                        placeholder="Κωδικός πρόσβασης"
+                    />
+                    <small class="validation-msg" id="password-msg"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">Επιβεβαίωση Password</label>
+                    <input
+                        type="password"
+                        id="confirmPassword"
+                        required
+                        placeholder="Επαναλάβετε το password"
+                    />
+                    <small class="validation-msg" id="confirmPassword-msg"></small>
+                </div>
+
+                <ul class="pw-rules" id="pw-rules">
+                    <li id="rule-length" class="invalid">✘ Τουλάχιστον 8 χαρακτήρες</li>
+                    <li id="rule-letter" class="invalid">✘ Τουλάχιστον ένα γράμμα</li>
+                    <li id="rule-number" class="invalid">✘ Τουλάχιστον έναν αριθμό</li>
+                    <li id="rule-symbol" class="invalid">✘ Τουλάχιστον ένα σύμβολο (!@#$%^&amp;*)</li>
+                </ul>
+                <button type="submit" class="btn-submit" id="register-submit-btn">Δημιουργία Λογαριασμού</button>
+            </form>
+        </div>
+    </div>
+    <div id="edit-modal" class="modal-overlay" hidden>
+        <div class="modal-content">
+            <button type="button" id="close-edit-btn">&times;</button>
+            <h2>Επεξεργασία Χρήστη</h2>
+
+            <form id="edit-user-form" novalidate>
+                <input type="hidden" id="edit-user-index" />
+
+                <div class="form-group">
+                    <label for="edit-firstName">Όνομα</label>
+                    <input type="text" id="edit-firstName" required autocomplete="off" />
+                    <small class="validation-msg" id="edit-firstName-msg"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-lastName">Επώνυμο</label>
+                    <input type="text" id="edit-lastName" required autocomplete="off" />
+                    <small class="validation-msg" id="edit-lastName-msg"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-email">e-Mail</label>
+                    <input type="email" id="edit-email" required autocomplete="off" />
+                    <small class="validation-msg" id="edit-email-msg"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-role">Ρόλος</label>
+                    <select id="edit-role" required>
+                        <option value="">Επιλέξτε ρόλο:</option>
+                        <option value="Admin">Admin</option>
+                        <option value="User">User</option>
+                    </select>
+                    <small class="validation-msg" id="edit-role-msg"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-regDate">Ημερομηνία εγγραφής</label>
+                    <input type="date" id="edit-regDate" disabled />
+                </div>
+
+                <button type="submit" class="btn-submit">Αποθήκευση Αλλαγών</button>
+            </form>
+        </div>
+    </div>
+    <script src="logic.js"></script>
 </body>
-
-
 </html>
