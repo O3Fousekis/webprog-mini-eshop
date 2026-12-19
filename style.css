@@ -22,6 +22,7 @@ body {
     margin: 0;
 }
 
+/* Κεντράρει το περιεχόμενο και ορίζει την κάρτα της εφαρμογής. */
 main {
     width: min(1100px, calc(100% - 2rem));
     margin: 2rem auto;
@@ -47,6 +48,7 @@ main {
     gap: 1rem;
 }
 
+/* Κοινή εμφάνιση πεδίων φόρμας και σαφής ένδειξη εστίασης. */
 .form-group {
     display: grid;
     gap: 0.35rem;
@@ -86,6 +88,14 @@ button:focus-visible {
     gap: 0.65rem;
 }
 
+/* Ορατό, προσβάσιμο μήνυμα επιτυχούς αποθήκευσης. */
+.form-status {
+    margin: 0.75rem 0 0;
+    color: #176b36;
+    font-weight: 600;
+}
+
+/* Στυλ ενεργειών φόρμας, μηνυμάτων και κουμπιών. */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -120,6 +130,7 @@ button:focus-visible {
     filter: brightness(0.94);
 }
 
+/* Ο πίνακας κρατά το πλάτος του σε κινητά, με κύλιση μόνο στο wrapper. */
 .table-responsive {
     max-width: 100%;
     overflow-x: auto;
@@ -181,6 +192,7 @@ button:focus-visible {
     text-align: center;
 }
 
+/* BONUS αναίρεσης: ξεχωριστή εμφάνιση της προσωρινής ειδοποίησης. */
 .undo-banner {
     display: flex;
     align-items: center;
@@ -196,6 +208,7 @@ button:focus-visible {
     display: none !important;
 }
 
+/* Σε μικρές οθόνες οι φόρμες γίνονται μονόστηλες. */
 @media (max-width: 640px) {
     main {
         width: calc(100% - 1rem);

@@ -37,7 +37,10 @@
             <label for="product-category">Κατηγορία *</label>
             <select id="product-category" name="productCategory" required>
               <option value="">-- Επιλέξτε κατηγορία --</option>
-              <option value="Ηλεκτρονικά">Ηλεκτρονικά</option>
+              <option value="Κινητά">Κινητά</option>
+              <option value="Laptop">Laptop</option>
+              <option value="Οικιακές συσκευές">Οικιακές συσκευές</option>
+              <option value="PC Parts">PC Parts</option>
               <option value="Περιφερειακά">Περιφερειακά</option>
               <option value="Ρούχα">Ρούχα</option>
               <option value="Βιβλία">Βιβλία</option>
@@ -76,9 +79,11 @@
           <button type="submit" id="product-submit-btn" class="btn btn-primary">Προσθήκη Προϊόντος</button>
           <button type="button" id="product-cancel-btn" class="btn btn-secondary" hidden>Ακύρωση Επεξεργασίας</button>
         </div>
+        <!-- Ανακοινώνει επιτυχία προσθήκης ή επεξεργασίας και σε screen reader. -->
+        <p id="product-form-status" class="form-status" role="status" aria-live="polite" hidden></p>
       </form>
 
-      <!-- Μπάρα Αναζήτησης & Φίλτρου Κατηγορίας -->
+      <!-- Αναζήτηση ονόματος και φίλτρο με όλες τις επιλογές -->
       <div class="controls-bar">
         <div class="form-group">
           <label for="search-input">Αναζήτηση προϊόντος</label>
@@ -93,7 +98,10 @@
           <label for="category-filter">Φίλτρο Κατηγορίας</label>
           <select id="category-filter">
             <option value="ALL">Όλες οι κατηγορίες</option>
-            <option value="Ηλεκτρονικά">Ηλεκτρονικά</option>
+            <option value="Κινητά">Κινητά</option>
+            <option value="Laptop">Laptop</option>
+            <option value="Οικιακές συσκευές">Οικιακές συσκευές</option>
+            <option value="PC Parts">PC Parts</option>
             <option value="Περιφερειακά">Περιφερειακά</option>
             <option value="Ρούχα">Ρούχα</option>
             <option value="Βιβλία">Βιβλία</option>
@@ -102,13 +110,14 @@
         </div>
       </div>
 
-      <!-- Ειδοποίηση Αναίρεσης Διαγραφής (για το Bonus) -->
+      <!-- BONUS: προσωρινό μήνυμα και κουμπί για αναίρεση της τελευταίας διαγραφής. -->
       <div id="undo-banner" class="undo-banner" hidden>
         <span id="undo-message">Το προϊόν διαγράφηκε.</span>
         <button type="button" id="undo-delete-btn" class="btn btn-small">Αναίρεση</button>
       </div>
 
-      <!-- Πίνακας Προϊόντων (με wrapper για οριζόντια κύλιση μόνο στον πίνακα σε κινητό) -->
+      <!-- Πίνακας προϊόντων· τα κουμπιά στις επικεφαλίδες ενεργοποιούν ταξινόμηση. -->
+      <!-- Σε κινητό, οριζόντια κύλιση περιορίζεται στον πίνακα. -->
       <div class="table-responsive">
         <table id="products-table">
           <caption>Κατάλογος προϊόντων</caption>

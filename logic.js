@@ -8,12 +8,14 @@ class Product {
     }
 }
 
+// Διαχειρίζεται προϊόντα, CRUD και μόνιμη αποθήκευση.
 class ProductStore {
     constructor() {
         this.storageKey = "products";
         this.products = this.load();
     }
 
+    // Φορτώνει τα προϊόντα από το localStorage και απορρίπτει μη έγκυρα δεδομένα.
     load() {
         const savedProducts = localStorage.getItem(this.storageKey);
 
@@ -38,10 +40,12 @@ class ProductStore {
         }
     }
 
+    // Αποθηκεύει ολόκληρη τη λίστα ως JSON στο localStorage.
     save() {
         localStorage.setItem(this.storageKey, JSON.stringify(this.products));
     }
 
+    // Ελέγχει τα βασικά αριθμητικά και υποχρεωτικά πεδία προϊόντος.
     isValidProduct(product) {
         return Boolean(product.name)
             && Boolean(product.category)
@@ -52,14 +56,17 @@ class ProductStore {
             && Number.isInteger(product.availability);
     }
 
+    // Επιστρέφει αντίγραφο της λίστας ώστε να μην τροποποιείται απευθείας το εσωτερικό array.
     getAll() {
         return [...this.products];
     }
 
+    // Αναζητά ένα προϊόν με βάση το μοναδικό του id.
     findById(id) {
         return this.products.find((product) => product.id === id);
     }
 
+    // Φιλτράρει προϊόντα με βάση λέξη-κλειδί στο όνομά τους.
     searchByName(query) {
         const normalizedQuery = query.trim().toLocaleLowerCase();
 
@@ -68,6 +75,7 @@ class ProductStore {
         );
     }
 
+    // CRUD: προσθέτει έγκυρο προϊόν και αποθηκεύει τη νέα λίστα.
     add(productData) {
         const product = productData instanceof Product
             ? productData
@@ -86,6 +94,7 @@ class ProductStore {
         return product;
     }
 
+    // CRUD: ενημερώνει το προϊόν με το συγκεκριμένο id.
     update(id, changes) {
         const productIndex = this.products.findIndex((product) => product.id === id);
 
@@ -108,6 +117,7 @@ class ProductStore {
         return this.products[productIndex];
     }
 
+    // CRUD: αφαιρεί το προϊόν και επιστρέφει τα δεδομένα του για πιθανή αναίρεση.
     delete(id) {
         const productIndex = this.products.findIndex((product) => product.id === id);
 
@@ -120,6 +130,7 @@ class ProductStore {
         return deletedProduct;
     }
 
+    // BONUS αναίρεσης: επαναφέρει προϊόν στην προηγούμενη θέση και ενημερώνει το localStorage.
     restore(product, index) {
         if (this.findById(product.id)) {
             throw new Error("Το προϊόν υπάρχει ήδη στον κατάλογο.");
@@ -144,12 +155,14 @@ class ProductStore {
 
 const productStore = new ProductStore();
 
+// Συνδέσεις των στοιχείων HTML με τις λειτουργίες του πίνακα και της φόρμας.
 const productForm = document.getElementById("product-form");
 const productsTbody = document.getElementById("products-tbody");
 const emptyMessage = document.getElementById("empty-message");
 const productIdInput = document.getElementById("product-id");
 const submitButton = document.getElementById("product-submit-btn");
 const cancelButton = document.getElementById("product-cancel-btn");
+const formStatus = document.getElementById("product-form-status");
 const searchInput = document.getElementById("search-input");
 const categoryFilter = document.getElementById("category-filter");
 const undoBanner = document.getElementById("undo-banner");
@@ -165,17 +178,21 @@ const euroFormatter = new Intl.NumberFormat("el-GR", {
     currency: "EUR"
 });
 
+// Επαναφέρει τη φόρμα στη λειτουργία προσθήκης και καθαρίζει τα μηνύματα.
 function resetProductForm() {
     productForm.reset();
     productIdInput.value = "";
     submitButton.textContent = "Προσθήκη Προϊόντος";
     cancelButton.hidden = true;
+    formStatus.hidden = true;
+    formStatus.textContent = "";
 
     productForm.querySelectorAll("input").forEach((input) => {
         input.setCustomValidity("");
     });
 }
 
+// Ελέγχει τιμή και διαθεσιμότητα και χρησιμοποιεί το Constraint Validation API.
 function validateProductForm() {
     const nameInput = productForm.elements.namedItem("productName");
     const priceInput = productForm.elements.namedItem("productPrice");
@@ -205,6 +222,7 @@ function validateProductForm() {
     return productForm.checkValidity();
 }
 
+// BONUS αναίρεσης: κρύβει την ειδοποίηση και ακυρώνει το χρονόμετρο.
 function hideUndoBanner() {
     if (undoTimer) {
         clearTimeout(undoTimer);
@@ -216,6 +234,7 @@ function hideUndoBanner() {
     undoBanner.hidden = true;
 }
 
+// BONUS αναίρεσης: εμφανίζει την επιλογή επαναφοράς για επτά δευτερόλεπτα.
 function showUndoBanner(product, index) {
     deletedProduct = product;
     deletedProductIndex = index;
@@ -229,6 +248,7 @@ function showUndoBanner(product, index) {
     undoTimer = setTimeout(hideUndoBanner, 7000);
 }
 
+// Συνδυάζει αναζήτηση, φίλτρο κατηγορίας και ταξινόμηση.
 function getVisibleProducts() {
     let products = productStore.searchByName(searchInput.value);
 
@@ -251,6 +271,7 @@ function getVisibleProducts() {
     return products;
 }
 
+// Ενημερώνει τα βέλη και την προσβάσιμη ένδειξη της ενεργής ταξινόμησης.
 function updateSortIndicators() {
     document.querySelectorAll("button[data-sort]").forEach((button) => {
         const indicator = button.querySelector(".sort-indicator");
@@ -269,6 +290,7 @@ function updateSortIndicators() {
     });
 }
 
+// Ξαναδημιουργεί τις γραμμές του πίνακα και το μήνυμα μηδενικών αποτελεσμάτων.
 function renderProducts(products = getVisibleProducts()) {
     productsTbody.replaceChildren();
     emptyMessage.hidden = products.length > 0;
@@ -309,6 +331,7 @@ function renderProducts(products = getVisibleProducts()) {
     });
 }
 
+// Υποβολή φόρμας: επικύρωση, προσθήκη/επεξεργασία, αποθήκευση και μήνυμα επιτυχίας.
 productForm.addEventListener("submit", (event) => {
     event.preventDefault();
 
@@ -317,6 +340,7 @@ productForm.addEventListener("submit", (event) => {
         return;
     }
 
+    const isEditing = Boolean(productIdInput.value);
     const formData = new FormData(productForm);
     const productData = {
         name: String(formData.get("productName")).trim(),
@@ -334,6 +358,10 @@ productForm.addEventListener("submit", (event) => {
 
         resetProductForm();
         renderProducts();
+        formStatus.textContent = isEditing
+            ? "Οι αλλαγές στο προϊόν αποθηκεύτηκαν."
+            : "Το προϊόν προστέθηκε με επιτυχία.";
+        formStatus.hidden = false;
     } catch (error) {
         console.error(error);
         alert(error.message);
@@ -344,8 +372,10 @@ productForm.addEventListener("submit", (event) => {
     productForm.elements.namedItem(fieldName).addEventListener("input", validateProductForm);
 });
 
+// Επανελέγχει τη φόρμα καθώς ο χρήστης αλλάζει τα πεδία.
 productForm.elements.namedItem("productCategory").addEventListener("change", validateProductForm);
 
+// Χειρίζεται τα κουμπιά επεξεργασίας και διαγραφής κάθε γραμμής.
 productsTbody.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-action]");
 
@@ -401,6 +431,7 @@ productsTbody.addEventListener("click", (event) => {
 
 cancelButton.addEventListener("click", resetProductForm);
 
+// BONUS αναίρεσης: επαναφέρει το προϊόν πριν λήξει η ειδοποίηση.
 undoDeleteButton.addEventListener("click", () => {
     if (!deletedProduct) {
         return;
@@ -416,9 +447,11 @@ undoDeleteButton.addEventListener("click", () => {
     }
 });
 
+// Ανανεώνει τα αποτελέσματα όταν αλλάζει αναζήτηση ή φίλτρο.
 searchInput.addEventListener("input", () => renderProducts());
 categoryFilter.addEventListener("change", () => renderProducts());
 
+// Κάθε πάτημα αλλάζει πεδίο ταξινόμησης ή εναλλάσσει αύξουσα/φθίνουσα σειρά.
 document.querySelectorAll("button[data-sort]").forEach((button) => {
     button.addEventListener("click", () => {
         if (sortField === button.dataset.sort) {
@@ -433,4 +466,5 @@ document.querySelectorAll("button[data-sort]").forEach((button) => {
     });
 });
 
+// Αρχική εμφάνιση προϊόντων κατά το άνοιγμα της σελίδας.
 renderProducts();
