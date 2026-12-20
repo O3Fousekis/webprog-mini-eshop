@@ -1,12 +1,11 @@
 <!DOCTYPE html>
-<html lang='el'>
+<html lang="el">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Tsigkounis.gr</title>
     <link rel="stylesheet" href="style.css" />
     <script src="logic.js" defer></script>
-
 </head>
 <body>
     <header class="site-header">
@@ -15,25 +14,157 @@
     </header>
 
     <main>
-        
-        <div class="table">
-            <table id="user-table">
-                <thead>
-                    <tr>
-                        <th>Όνομα</th>
-                        <th>Επώνυμο</th>
-                        <th>e-Mail</th>
-                        <th>Ρόλος</th>
-                        <th>Ημ. Εγγραφής</th>
-                        <th>Ενέργειες</th>
-                    </tr>
-                </thead>
-                <tbody id="user-body">
+        <section id="users-section" class="card" aria-labelledby="users-heading">
+            <h2 id="users-heading">Διαχείριση Χρηστών</h2>
+            <div class="table">
+                <table id="user-table">
+                    <thead>
+                        <tr>
+                            <th>Όνομα</th>
+                            <th>Επώνυμο</th>
+                            <th>e-Mail</th>
+                            <th>Ρόλος</th>
+                            <th>Ημ. Εγγραφής</th>
+                            <th>Ενέργειες</th>
+                        </tr>
+                    </thead>
+                    <tbody id="user-body"></tbody>
+                </table>
+            </div>
+        </section>
 
-                </tbody>
-            </table>
-        </div>
+        <section id="products-section" class="card" aria-labelledby="products-heading">
+            <h2 id="products-heading">Διαχείριση Προϊόντων</h2>
+
+            <!-- Φόρμα Προσθήκης / Επεξεργασίας Προϊόντος -->
+            <form id="product-form" class="sub-card">
+                <input type="hidden" id="product-id" name="productId" value="">
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="product-name">Όνομα Προϊόντος *</label>
+                        <input
+                            type="text"
+                            id="product-name"
+                            name="productName"
+                            placeholder="π.χ. Ασύρματο Ποντίκι"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="product-category">Κατηγορία *</label>
+                        <select id="product-category" name="productCategory" required>
+                            <option value="">-- Επιλέξτε κατηγορία --</option>
+                            <option value="Ηλεκτρονικά">Ηλεκτρονικά</option>
+                            <option value="Περιφερειακά">Περιφερειακά</option>
+                            <option value="Ρούχα">Ρούχα</option>
+                            <option value="Βιβλία">Βιβλία</option>
+                            <option value="Αξεσουάρ">Αξεσουάρ</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="product-price">Τιμή (€) *</label>
+                        <input
+                            type="number"
+                            id="product-price"
+                            name="productPrice"
+                            step="0.01"
+                            min="0.01"
+                            placeholder="π.χ. 24.90"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="product-availability">Διαθεσιμότητα (τεμ.) *</label>
+                        <input
+                            type="number"
+                            id="product-availability"
+                            name="productAvailability"
+                            step="1"
+                            min="0"
+                            placeholder="π.χ. 15"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" id="product-submit-btn" class="btn btn-primary">Προσθήκη Προϊόντος</button>
+                    <button type="button" id="product-cancel-btn" class="btn btn-secondary" hidden>Ακύρωση Επεξεργασίας</button>
+                </div>
+            </form>
+
+            <!-- Μπάρα Αναζήτησης & Φίλτρου Κατηγορίας -->
+            <div class="controls-bar">
+                <div class="form-group">
+                    <label for="search-input">Αναζήτηση προϊόντος</label>
+                    <input
+                        type="search"
+                        id="search-input"
+                        placeholder="Πληκτρολογήστε όνομα προϊόντος..."
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="category-filter">Φίλτρο Κατηγορίας</label>
+                    <select id="category-filter">
+                        <option value="ALL">Όλες οι κατηγορίες</option>
+                        <option value="Ηλεκτρονικά">Ηλεκτρονικά</option>
+                        <option value="Περιφερειακά">Περιφερειακά</option>
+                        <option value="Ρούχα">Ρούχα</option>
+                        <option value="Βιβλία">Βιβλία</option>
+                        <option value="Αξεσουάρ">Αξεσουάρ</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Ειδοποίηση Αναίρεσης Διαγραφής (για το Bonus) -->
+            <div id="undo-banner" class="undo-banner" hidden>
+                <span id="undo-message">Το προϊόν διαγράφηκε.</span>
+                <button type="button" id="undo-delete-btn" class="btn btn-small">Αναίρεση</button>
+            </div>
+
+            <!-- Πίνακας Προϊόντων (με wrapper για οριζόντια κύλιση μόνο στον πίνακα σε κινητό) -->
+            <div class="table-responsive">
+                <table id="products-table">
+                    <caption>Κατάλογος προϊόντων</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">
+                                <button type="button" data-sort="name" class="sortable">
+                                    Όνομα <span class="sort-indicator" aria-hidden="true"></span>
+                                </button>
+                            </th>
+                            <th scope="col">
+                                <button type="button" data-sort="category" class="sortable">
+                                    Κατηγορία <span class="sort-indicator" aria-hidden="true"></span>
+                                </button>
+                            </th>
+                            <th scope="col">
+                                <button type="button" data-sort="price" class="sortable">
+                                    Τιμή (€) <span class="sort-indicator" aria-hidden="true"></span>
+                                </button>
+                            </th>
+                            <th scope="col">
+                                <button type="button" data-sort="availability" class="sortable">
+                                    Διαθεσιμότητα <span class="sort-indicator" aria-hidden="true"></span>
+                                </button>
+                            </th>
+                            <th scope="col">Ενέργειες</th>
+                        </tr>
+                    </thead>
+                    <tbody id="products-tbody"></tbody>
+                </table>
+            </div>
+
+            <p id="empty-message" class="empty-state" hidden>Δεν βρέθηκαν προϊόντα</p>
+        </section>
     </main>
+
+    <!-- Auth modal (Σύνδεση / Εγγραφή) -->
     <div id="auth-modal" class="modal-overlay" hidden>
         <div class="modal-content">
             <button type="button" id="close-auth-btn">&times;</button>
@@ -59,7 +190,7 @@
                 </div>
 
                 <small class="validation-msg invalid" id="login-error-msg" hidden>Το e-mail / κωδικός πρόσβασης είναι εσφαλμένα</small>
-                
+
                 <button type="submit" class="btn-submit">Είσοδος</button>
             </form>
 
@@ -120,6 +251,7 @@
                     <input type="date" id="regDate" required disabled />
                     <small class="validation-msg" id="regDate-msg"></small>
                 </div>
+
                 <div class="form-group">
                     <label for="password">Password</label>
                     <input
@@ -150,10 +282,13 @@
                     <li id="rule-number" class="invalid">✘ Τουλάχιστον έναν αριθμό</li>
                     <li id="rule-symbol" class="invalid">✘ Τουλάχιστον ένα σύμβολο (!@#$%^&amp;*)</li>
                 </ul>
+
                 <button type="submit" class="btn-submit" id="register-submit-btn">Δημιουργία Λογαριασμού</button>
             </form>
         </div>
     </div>
+
+    <!-- Edit modal (Ξεχωριστή επεξεργασία χρήστη) -->
     <div id="edit-modal" class="modal-overlay" hidden>
         <div class="modal-content">
             <button type="button" id="close-edit-btn">&times;</button>
@@ -199,156 +334,11 @@
             </form>
         </div>
     </div>
-   
 
-    <section id="products-section" class="card" aria-labelledby="products-heading">
-      <h2 id="products-heading">Διαχείριση Προϊόντων</h2>
-
-      <!-- Φόρμα Προσθήκης / Επεξεργασίας Προϊόντος -->
-      <form id="product-form" class="sub-card">
-        <input type="hidden" id="product-id" name="productId" value="">
-
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="product-name">Όνομα Προϊόντος *</label>
-            <input
-              type="text"
-              id="product-name"
-              name="productName"
-              placeholder="π.χ. Ασύρματο Ποντίκι"
-              required
-            >
-          </div>
-
-          <div class="form-group">
-            <label for="product-category">Κατηγορία *</label>
-            <select id="product-category" name="productCategory" required>
-              <option value="">-- Επιλέξτε κατηγορία --</option>
-              <option value="Κινητά">Κινητά</option>
-              <option value="Laptop">Laptop</option>
-              <option value="Οικιακές συσκευές">Οικιακές συσκευές</option>
-              <option value="PC Parts">PC Parts</option>
-              <option value="Περιφερειακά">Περιφερειακά</option>
-              <option value="Ρούχα">Ρούχα</option>
-              <option value="Βιβλία">Βιβλία</option>
-              <option value="Αξεσουάρ">Αξεσουάρ</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="product-price">Τιμή (€) *</label>
-            <input
-              type="number"
-              id="product-price"
-              name="productPrice"
-              step="0.01"
-              min="0.01"
-              placeholder="π.χ. 24.90"
-              required
-            >
-          </div>
-
-          <div class="form-group">
-            <label for="product-availability">Διαθεσιμότητα (τεμ.) *</label>
-            <input
-              type="number"
-              id="product-availability"
-              name="productAvailability"
-              step="1"
-              min="0"
-              placeholder="π.χ. 15"
-              required
-            >
-          </div>
+    <footer class="site-footer">
+        <div class="container">
+            <p>Τεχνολογίες και Προγραμματισμός Εφαρμογών στον Ιστό — Εργασία 1 (2026–2027) Πιέρρος Καλακώνας- Κωνσταντίνος Σωτηρίου</p>
         </div>
-
-        <div class="form-actions">
-          <button type="submit" id="product-submit-btn" class="btn btn-primary">Προσθήκη Προϊόντος</button>
-          <button type="button" id="product-cancel-btn" class="btn btn-secondary" hidden>Ακύρωση Επεξεργασίας</button>
-        </div>
-        <!-- Ανακοινώνει επιτυχία προσθήκης ή επεξεργασίας και σε screen reader. -->
-        <p id="product-form-status" class="form-status" role="status" aria-live="polite" hidden></p>
-      </form>
-
-      <!-- Αναζήτηση ονόματος και φίλτρο με όλες τις επιλογές -->
-      <div class="controls-bar">
-        <div class="form-group">
-          <label for="search-input">Αναζήτηση προϊόντος</label>
-          <input
-            type="search"
-            id="search-input"
-            placeholder="Πληκτρολογήστε όνομα προϊόντος..."
-          >
-        </div>
-
-        <div class="form-group">
-          <label for="category-filter">Φίλτρο Κατηγορίας</label>
-          <select id="category-filter">
-            <option value="ALL">Όλες οι κατηγορίες</option>
-            <option value="Κινητά">Κινητά</option>
-            <option value="Laptop">Laptop</option>
-            <option value="Οικιακές συσκευές">Οικιακές συσκευές</option>
-            <option value="PC Parts">PC Parts</option>
-            <option value="Περιφερειακά">Περιφερειακά</option>
-            <option value="Ρούχα">Ρούχα</option>
-            <option value="Βιβλία">Βιβλία</option>
-            <option value="Αξεσουάρ">Αξεσουάρ</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- BONUS: προσωρινό μήνυμα και κουμπί για αναίρεση της τελευταίας διαγραφής. -->
-      <div id="undo-banner" class="undo-banner" hidden>
-        <span id="undo-message">Το προϊόν διαγράφηκε.</span>
-        <button type="button" id="undo-delete-btn" class="btn btn-small">Αναίρεση</button>
-      </div>
-
-      <!-- Πίνακας προϊόντων· τα κουμπιά στις επικεφαλίδες ενεργοποιούν ταξινόμηση. -->
-      <!-- Σε κινητό, οριζόντια κύλιση περιορίζεται στον πίνακα. -->
-      <div class="table-responsive">
-        <table id="products-table">
-          <caption>Κατάλογος προϊόντων</caption>
-          <thead>
-            <tr>
-              <th scope="col">
-                <button type="button" data-sort="name" class="sortable">
-                  Όνομα <span class="sort-indicator" aria-hidden="true"></span>
-                </button>
-              </th>
-              <th scope="col">
-                <button type="button" data-sort="category" class="sortable">
-                  Κατηγορία <span class="sort-indicator" aria-hidden="true"></span>
-                </button>
-              </th>
-              <th scope="col">
-                <button type="button" data-sort="price" class="sortable">
-                  Τιμή (€) <span class="sort-indicator" aria-hidden="true"></span>
-                </button>
-              </th>
-              <th scope="col">
-                <button type="button" data-sort="availability" class="sortable">
-                  Διαθεσιμότητα <span class="sort-indicator" aria-hidden="true"></span>
-                </button>
-              </th>
-              <th scope="col">Ενέργειες</th>
-            </tr>
-          </thead>
-          <tbody id="products-tbody">
-            <!-- Οι γραμμές εισάγονται δυναμικά από το logic.js -->
-          </tbody>
-        </table>
-      </div>
-
-      <p id="empty-message" class="empty-state" hidden>Δεν βρέθηκαν προϊόντα</p>
-    </section>
-
-  </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <p>Τεχνολογίες και Προγραμματισμός Εφαρμογών στον Ιστό — Εργασία 1 (2026–2027) Πιέρρος Καλακώνας- Κωνσταντίνος Σωτηρίου</p>
-    </div>
-  </footer>
-
-
-    
+    </footer>
+</body>
+</html>

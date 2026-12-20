@@ -1,136 +1,6 @@
-.modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.5);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.modal-overlay[hidden] {
-    display: none;
-}
-
-.modal-content {
-    background: white;
-    padding: 20px;
-    border-radius: 8px;
-    width: 90%;
-    max-width: 400px;
-    max-height: 90vh;
-    overflow-y: auto;
-    position: relative;
-}
-
-#close-auth-btn {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    border: none;
-    background: white;
-    font-size: 24px;
-    cursor: pointer;
-}
-
-.auth-tabs {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 16px;
-}
-
-.tab-btn {
-    flex: 1;
-    padding: 8px;
-    border: 1px solid lightgray;
-    background: whitesmoke;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: bold;
-}
-
-.tab-btn.active {
-    background: #2563eb;
-    color: white;
-    border-color: #2563eb;
-}
-
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin-bottom: 12px;
-}
-
-.form-group input,
-.form-group select {
-    padding: 8px;
-    border: 1px solid lightgray;
-    border-radius: 6px;
-}
-
-.btn-submit {
-    width: 100%;
-    padding: 10px;
-    background: #2563eb;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.pw-rules {
-    list-style: none;
-    padding: 0;
-    margin: 4px 0 12px;
-    font-size: 0.85rem;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.pw-rules .valid {
-    color: #16a34a;
-}
-
-.pw-rules .invalid {
-    color: #dc2626;
-}
-
-#login-error-msg {
-    display: block;
-    color: #dc2626;
-    font-weight: 600;
-    margin-bottom: 8px;
-}
-
-#login-error-msg[hidden] {
-    display: none;
-}
-
-.validation-msg {
-    font-size: 0.8rem;
-    min-height: 14px;
-}
-
-.validation-msg.valid {
-    color: #16a34a;
-    font-weight: 600;
-}
-
-.validation-msg.invalid {
-    color: #dc2626;
-}
-
-input.is-valid,
-select.is-valid {
-    border-color: #16a34a;
-}
-
-input.is-invalid,
-select.is-invalid {
-    border-color: #dc2626;
-}* {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
 }
 
@@ -149,15 +19,39 @@ body {
     color: #fff;
 }
 
+.site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
 .site-header h1,
 .site-footer p {
     margin: 0;
 }
 
-/* Κεντράρει το περιεχόμενο και ορίζει την κάρτα της εφαρμογής. */
+#open-auth-btn {
+    min-height: 2.5rem;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 0.35rem;
+    background: #fff;
+    color: #24364e;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#open-auth-btn:hover {
+    background: #eaf0f7;
+}
+
 main {
     width: min(1100px, calc(100% - 2rem));
     margin: 2rem auto;
+    display: grid;
+    gap: 1.5rem;
 }
 
 .card,
@@ -180,14 +74,15 @@ main {
     gap: 1rem;
 }
 
-/* Κοινή εμφάνιση πεδίων φόρμας και σαφής ένδειξη εστίασης. */
 .form-group {
     display: grid;
     gap: 0.35rem;
+    margin-bottom: 0.75rem;
 }
 
 .form-group label {
     font-weight: 600;
+    color: #24364e;
 }
 
 .form-group input,
@@ -198,8 +93,15 @@ main {
     border: 1px solid #aeb8c7;
     border-radius: 0.35rem;
     background: #fff;
-    color: inherit;
+    color: #242424;
     font: inherit;
+}
+
+.form-group input:disabled,
+.form-group select:disabled {
+    background: #eef1f5;
+    color: #5a687a;
+    cursor: not-allowed;
 }
 
 .form-group input:focus-visible,
@@ -220,14 +122,6 @@ button:focus-visible {
     gap: 0.65rem;
 }
 
-/* Ορατό, προσβάσιμο μήνυμα επιτυχούς αποθήκευσης. */
-.form-status {
-    margin: 0.75rem 0 0;
-    color: #176b36;
-    font-weight: 600;
-}
-
-/* Στυλ ενεργειών φόρμας, μηνυμάτων και κουμπιών. */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -258,17 +152,22 @@ button:focus-visible {
     color: #fff;
 }
 
-.btn:hover {
+.btn:hover,
+.btn-submit:hover,
+.btn-edit:hover,
+.btn-delete:hover {
     filter: brightness(0.94);
 }
 
-/* Ο πίνακας κρατά το πλάτος του σε κινητά, με κύλιση μόνο στο wrapper. */
-.table-responsive {
+/* Πίνακες (Προϊόντα & Χρήστες) */
+.table-responsive,
+.table {
     max-width: 100%;
     overflow-x: auto;
 }
 
-#products-table {
+#products-table,
+#user-table {
     width: 100%;
     min-width: 680px;
     border-collapse: collapse;
@@ -282,19 +181,45 @@ button:focus-visible {
 }
 
 #products-table th,
-#products-table td {
+#products-table td,
+#user-table th,
+#user-table td {
     padding: 0.75rem;
     border: 1px solid #d9dee7;
     text-align: left;
     vertical-align: middle;
 }
 
-#products-table th {
+#products-table th,
+#user-table th {
     background: #eaf0f7;
+    color: #24364e;
 }
 
-#products-table tbody tr:nth-child(even) {
+#products-table tbody tr:nth-child(even),
+#user-table tbody tr:nth-child(even) {
     background: #f8f9fb;
+}
+
+.btn-edit,
+.btn-delete {
+    min-height: 2rem;
+    padding: 0.3rem 0.65rem;
+    border-radius: 0.35rem;
+    font: inherit;
+    cursor: pointer;
+}
+
+.btn-edit {
+    border: 1px solid #9aa8ba;
+    background: #fff;
+    color: #24364e;
+}
+
+.btn-delete {
+    border: 1px solid transparent;
+    background: #a52e38;
+    color: #fff;
 }
 
 .sortable {
@@ -324,7 +249,6 @@ button:focus-visible {
     text-align: center;
 }
 
-/* BONUS αναίρεσης: ξεχωριστή εμφάνιση της προσωρινής ειδοποίησης. */
 .undo-banner {
     display: flex;
     align-items: center;
@@ -336,11 +260,160 @@ button:focus-visible {
     background: #fff3cd;
 }
 
+/* Modals (Auth & Edit User) */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(36, 54, 78, 0.55);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+}
+
+.modal-overlay[hidden] {
+    display: none;
+}
+
+.modal-content {
+    background: #fff;
+    color: #242424;
+    padding: 1.5rem;
+    border: 1px solid #d9dee7;
+    border-radius: 0.6rem;
+    width: 100%;
+    max-width: 440px;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+}
+
+.modal-content h2 {
+    margin: 0 2rem 1rem 0;
+    color: #24364e;
+}
+
+#close-auth-btn,
+#close-edit-btn {
+    position: absolute;
+    top: 0.85rem;
+    right: 0.85rem;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid #d9dee7;
+    border-radius: 0.35rem;
+    background: #f9fafc;
+    color: #24364e;
+    font-size: 1.35rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+#close-auth-btn:hover,
+#close-edit-btn:hover {
+    background: #eaf0f7;
+}
+
+.auth-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.15rem;
+}
+
+.tab-btn {
+    flex: 1;
+    min-height: 2.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #9aa8ba;
+    background: #f9fafc;
+    color: #24364e;
+    border-radius: 0.35rem;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+}
+
+.tab-btn.active {
+    background: #245c9c;
+    color: #fff;
+    border-color: #245c9c;
+}
+
+.btn-submit {
+    width: 100%;
+    min-height: 2.65rem;
+    padding: 0.65rem 1rem;
+    background: #245c9c;
+    color: #fff;
+    border: 1px solid transparent;
+    border-radius: 0.35rem;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.pw-rules {
+    list-style: none;
+    padding: 0.65rem 0.8rem;
+    margin: 0.25rem 0 1rem;
+    border: 1px solid #d9dee7;
+    border-radius: 0.35rem;
+    background: #f9fafc;
+    font-size: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.pw-rules .valid {
+    color: #1f7a3e;
+    font-weight: 600;
+}
+
+.pw-rules .invalid {
+    color: #a52e38;
+}
+
+#login-error-msg {
+    display: block;
+    color: #a52e38;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+}
+
+#login-error-msg[hidden] {
+    display: none;
+}
+
+.validation-msg {
+    font-size: 0.82rem;
+    min-height: 1rem;
+}
+
+.validation-msg.valid {
+    color: #1f7a3e;
+    font-weight: 600;
+}
+
+.validation-msg.invalid {
+    color: #a52e38;
+}
+
+.form-group input.is-valid,
+.form-group select.is-valid {
+    border-color: #1f7a3e;
+}
+
+.form-group input.is-invalid,
+.form-group select.is-invalid {
+    border-color: #a52e38;
+}
+
 [hidden] {
     display: none !important;
 }
 
-/* Σε μικρές οθόνες οι φόρμες γίνονται μονόστηλες. */
 @media (max-width: 640px) {
     main {
         width: calc(100% - 1rem);
@@ -359,6 +432,10 @@ button:focus-visible {
 
     .form-actions .btn {
         flex: 1 1 100%;
+    }
+
+    .site-header {
+        flex-wrap: wrap;
     }
 
     .site-footer {
