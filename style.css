@@ -229,8 +229,12 @@ button:focus-visible {
 }
 
 /* Ενιαίο μέγεθος και κενό ανάμεσα στις ενέργειες και στους δύο πίνακες. */
-#products-table td:last-child > button,
-#user-table td:last-child > button {
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.action-buttons > button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -238,11 +242,6 @@ button:focus-visible {
     min-height: 2.4rem;
     padding: 0.35rem 0.5rem;
     box-sizing: border-box;
-}
-
-#products-table td:last-child > button + button,
-#user-table td:last-child > button + button {
-    margin-left: 0.5rem;
 }
 
 .btn-edit {
@@ -501,6 +500,11 @@ button:focus-visible {
 
     .form-actions .btn {
         flex: 1 1 100%;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+        align-items: flex-start;
     }
 
     .site-header {

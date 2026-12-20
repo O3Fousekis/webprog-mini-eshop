@@ -312,6 +312,8 @@ function renderUsers() {
         // actions
 
         const tdActions = document.createElement("td");
+        const actionButtons = document.createElement("div");
+        actionButtons.className = "action-buttons";
 
         const deleteBtn = document.createElement("button");
         deleteBtn.type = "button";
@@ -345,8 +347,9 @@ function renderUsers() {
             editModal.hidden = false;
         });
 
-        tdActions.appendChild(editBtn);
-        tdActions.appendChild(deleteBtn);
+        actionButtons.appendChild(editBtn);
+        actionButtons.appendChild(deleteBtn);
+        tdActions.appendChild(actionButtons);
 
         tr.appendChild(tdActions);
         userBody.appendChild(tr);
@@ -780,6 +783,8 @@ function renderProducts(products = getVisibleProducts()) {
         });
 
         const actionsCell = document.createElement("td");
+        const actionButtons = document.createElement("div");
+        actionButtons.className = "action-buttons";
         const editButton = document.createElement("button");
         editButton.type = "button";
         editButton.dataset.action = "edit";
@@ -792,7 +797,8 @@ function renderProducts(products = getVisibleProducts()) {
         deleteButton.className = "btn btn-small";
         deleteButton.textContent = "Διαγραφή";
 
-        actionsCell.append(editButton, deleteButton);
+        actionButtons.append(editButton, deleteButton);
+        actionsCell.append(actionButtons);
         row.append(actionsCell);
         productsTbody.append(row);
     });
