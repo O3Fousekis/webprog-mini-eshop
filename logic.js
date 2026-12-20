@@ -1,88 +1,235 @@
-const openButton = document.getElementById("open-auth-btn");
-const closeButton = document.getElementById("close-auth-btn");
-const modal = document.getElementById("auth-modal");
+/* ================== CONSTANTS & STORAGE HELPERS ================== */
 
-openButton.addEventListener("click", () => {
-    modal.hidden=false;
+const USERS_STORAGE_KEY = "users";
+const PRODUCTS_PER_PAGE = 10;
+
+const NAME_REGEX = /^[Α-Ω]+(?:[ \-][Α-Ω]+)*$/;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+const euroFormatter = new Intl.NumberFormat("el-GR", {
+    style: "currency",
+    currency: "EUR"
 });
 
-closeButton.addEventListener("click", () => {
-    modal.hidden=true;
-    registerForm.reset();
-    resetRegisterValidation();
-    setTodayDate();
-    editIdInput.value = "";
-    registerSubmitBtn.textContent = "Δημιουργία Λογαριασμού";
-    resetAllPasswordPeeks();
-});
+function readUsers() {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+}
 
-//auth window
+function writeUsers(users) {
+    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+}
 
-const tabLogin= document.getElementById("tab-login");
-const tabRegister= document.getElementById("tab-register");
-const loginForm= document.getElementById("login-form");
-const registerForm= document.getElementById("register-form");
+/* ================== PRODUCTS MODEL & STORE ================== */
 
-tabLogin.addEventListener("click", () => {
-    tabLogin.classList.add("active");
-    tabRegister.classList.remove("active");
-    loginForm.hidden = false;
-    registerForm.hidden = true;
-    resetAllPasswordPeeks();
-});
+class Product {
+    constructor({ id, name, category, price, availability }) {
+        this.id = id || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        this.name = String(name).trim();
+        this.category = String(category).trim();
+        this.price = Number(price);
+        this.availability = Number(availability);
+    }
+}
 
-tabRegister.addEventListener("click", () => {
-    tabRegister.classList.add("active");
-    tabLogin.classList.remove("active");
-    registerForm.hidden = false;
-    loginForm.hidden = true;
-    registerForm.reset();
-    resetRegisterValidation();
-    if (editIdInput.value === "") setTodayDate();
-    resetAllPasswordPeeks();
-});
+class ProductStore {
+    constructor() {
+        this.storageKey = "products";
+        this.products = this.load();
+    }
 
-// login window
+    load() {
+        const savedProducts = localStorage.getItem(this.storageKey);
+        if (savedProducts === null) return [];
 
+        try {
+            const parsedProducts = JSON.parse(savedProducts);
+            if (!Array.isArray(parsedProducts)) {
+                throw new Error("Τα αποθηκευμένα προϊόντα δεν έχουν έγκυρη μορφή.");
+            }
+
+            return parsedProducts
+                .map((product) => new Product(product))
+                .filter((product) => this.isValidProduct(product));
+        } catch (error) {
+            console.error("Δεν ήταν δυνατή η ανάγνωση των αποθηκευμένων προϊόντων.", error);
+            localStorage.removeItem(this.storageKey);
+            return [];
+        }
+    }
+
+    save() {
+        localStorage.setItem(this.storageKey, JSON.stringify(this.products));
+    }
+
+    isValidProduct(product) {
+        return Boolean(product.name)
+            && Boolean(product.category)
+            && Number.isFinite(product.price)
+            && product.price > 0
+            && Number.isFinite(product.availability)
+            && product.availability >= 0
+            && Number.isInteger(product.availability);
+    }
+
+    findById(id) {
+        return this.products.find((product) => product.id === id);
+    }
+
+    searchByName(query) {
+        const normalizedQuery = query.trim().toLocaleLowerCase();
+        return this.products.filter((product) =>
+            product.name.toLocaleLowerCase().includes(normalizedQuery)
+        );
+    }
+
+    add(productData) {
+        const product = productData instanceof Product ? productData : new Product(productData);
+        if (!this.isValidProduct(product)) {
+            throw new Error("Τα στοιχεία του προϊόντος δεν είναι έγκυρα.");
+        }
+        if (this.findById(product.id)) {
+            throw new Error("Υπάρχει ήδη προϊόν με αυτό το αναγνωριστικό.");
+        }
+
+        this.products.push(product);
+        this.save();
+        return product;
+    }
+
+    update(id, changes) {
+        const productIndex = this.products.findIndex((product) => product.id === id);
+        if (productIndex === -1) {
+            throw new Error("Το προϊόν που προσπαθείς να ενημερώσεις δεν βρέθηκε.");
+        }
+
+        const updatedProduct = new Product({
+            ...this.products[productIndex],
+            ...changes,
+            id
+        });
+        if (!this.isValidProduct(updatedProduct)) {
+            throw new Error("Τα στοιχεία του προϊόντος δεν είναι έγκυρα.");
+        }
+
+        this.products[productIndex] = updatedProduct;
+        this.save();
+        return updatedProduct;
+    }
+
+    delete(id) {
+        const productIndex = this.products.findIndex((product) => product.id === id);
+        if (productIndex === -1) {
+            throw new Error("Το προϊόν που προσπαθείς να διαγράψεις δεν βρέθηκε.");
+        }
+
+        const [deletedProduct] = this.products.splice(productIndex, 1);
+        this.save();
+        return deletedProduct;
+    }
+
+    restore(product, index) {
+        if (this.findById(product.id)) {
+            throw new Error("Το προϊόν υπάρχει ήδη στον κατάλογο.");
+        }
+
+        const restoredProduct = product instanceof Product ? product : new Product(product);
+        if (!this.isValidProduct(restoredProduct)) {
+            throw new Error("Το προϊόν που προσπαθείς να ανακτήσεις δεν είναι έγκυρο.");
+        }
+
+        const safeIndex = Number.isInteger(index)
+            ? Math.max(0, Math.min(index, this.products.length))
+            : this.products.length;
+        this.products.splice(safeIndex, 0, restoredProduct);
+        this.save();
+        return restoredProduct;
+    }
+}
+
+/* ================== DOM REFERENCES & STATE ================== */
+
+const productStore = new ProductStore();
+
+// Auth & User DOM
+const openAuthBtn = document.getElementById("open-auth-btn");
+const closeAuthBtn = document.getElementById("close-auth-btn");
+const authModal = document.getElementById("auth-modal");
+const tabLogin = document.getElementById("tab-login");
+const tabRegister = document.getElementById("tab-register");
+const loginForm = document.getElementById("login-form");
 const loginEmailInput = document.getElementById("login-email");
 const loginPasswordInput = document.getElementById("login-password");
 const loginErrorMsg = document.getElementById("login-error-msg");
 
-loginEmailInput.addEventListener("input", () => (loginErrorMsg.hidden = true));
-loginPasswordInput.addEventListener("input", () => (loginErrorMsg.hidden = true));
-
-loginForm.addEventListener("submit", (e) => {
-    e.preventDefault(); // prevents refresh
-
-    const email = loginEmailInput.value.trim().toLowerCase();
-    const password = loginPasswordInput.value;
-
-    const users = JSON.parse(localStorage.getItem("users") || "[]");
-    const foundUser = users.find(
-        (u) => u.email.toLowerCase() === email && u.password === password
-    );
-
-    if (foundUser) {
-            loginErrorMsg.hidden = true;
-            alert(`Καλώς ήρθατε, ${foundUser.firstName}!`);
-            loginForm.reset();
-            resetAllPasswordPeeks();
-            modal.hidden = true;
-        } else {
-            loginErrorMsg.hidden = false;
-        }
-    });
-
-// register window, live validation
-
+const registerForm = document.getElementById("register-form");
 const editIdInput = document.getElementById("edit-user-id");
 const registerSubmitBtn = document.getElementById("register-submit-btn");
-
 const firstNameInput = document.getElementById("firstName");
 const lastNameInput = document.getElementById("lastName");
 const emailInput = document.getElementById("email");
 const roleSelect = document.getElementById("role");
 const regDateInput = document.getElementById("regDate");
+const passwordInput = document.getElementById("password");
+const confirmPasswordInput = document.getElementById("confirmPassword");
+const userBody = document.getElementById("user-body");
+
+// Edit User Modal DOM
+const editModal = document.getElementById("edit-modal");
+const closeEditBtn = document.getElementById("close-edit-btn");
+const editForm = document.getElementById("edit-user-form");
+const editIndexInput = document.getElementById("edit-user-index");
+const editFirstName = document.getElementById("edit-firstName");
+const editLastName = document.getElementById("edit-lastName");
+const editEmail = document.getElementById("edit-email");
+const editRole = document.getElementById("edit-role");
+const editRegDate = document.getElementById("edit-regDate");
+
+// Products DOM
+const productForm = document.getElementById("product-form");
+const productsTbody = document.getElementById("products-tbody");
+const emptyMessage = document.getElementById("empty-message");
+const productIdInput = document.getElementById("product-id");
+const submitButton = document.getElementById("product-submit-btn");
+const cancelButton = document.getElementById("product-cancel-btn");
+const formStatus = document.getElementById("product-form-status");
+const searchInput = document.getElementById("search-input");
+const categoryFilter = document.getElementById("category-filter");
+const undoBanner = document.getElementById("undo-banner");
+const undoMessage = document.getElementById("undo-message");
+const undoDeleteButton = document.getElementById("undo-delete-btn");
+const productsPagination = document.getElementById("products-pagination");
+const productsPrevPageBtn = document.getElementById("products-prev-page");
+const productsNextPageBtn = document.getElementById("products-next-page");
+const productsPageInfo = document.getElementById("products-page-info");
+
+// Products State
+let currentProductPage = 1;
+let sortField = null;
+let sortDirection = "ascending";
+let deletedProduct = null;
+let deletedProductIndex = -1;
+let undoTimer = null;
+
+/* ================== PASSWORD PEEK (HOLD-TO-REVEAL) ================== */
+
+function setPasswordVisibility(inputId, visible) {
+    const input = document.getElementById(inputId);
+    if (input) input.type = visible ? "text" : "password";
+}
+
+function resetAllPasswordPeeks() {
+    document.querySelectorAll(".peek-btn").forEach((btn) => {
+        btn.classList.remove("is-peeking");
+        setPasswordVisibility(btn.dataset.target, false);
+    });
+}
+
+/* ================== AUTH & VALIDATION HELPERS ================== */
 
 function setTodayDate() {
     const now = new Date();
@@ -92,14 +239,6 @@ function setTodayDate() {
     regDateInput.value = `${year}-${month}-${day}`;
 }
 
-setTodayDate();
-
-const passwordInput = document.getElementById("password");
-const confirmPasswordInput = document.getElementById("confirmPassword");
-
-const NAME_REGEX = /^[Α-Ω]+(?:[ \-][Α-Ω]+)*$/;
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
 function setFeedback(input, msgId, isValid, message) {
     const msgEl = document.getElementById(msgId);
     input.classList.toggle("is-valid", isValid);
@@ -108,6 +247,32 @@ function setFeedback(input, msgId, isValid, message) {
         msgEl.textContent = isValid ? "Έγκυρο" : message;
         msgEl.className = `validation-msg ${isValid ? "valid" : "invalid"}`;
     }
+}
+
+function resetRegisterValidation() {
+    registerForm.querySelectorAll("input, select").forEach((el) => {
+        el.classList.remove("is-valid", "is-invalid");
+        el.setCustomValidity("");
+    });
+    registerForm.querySelectorAll(".validation-msg").forEach((msg) => {
+        msg.textContent = "";
+        msg.className = "validation-msg";
+    });
+    ["rule-length", "rule-letter", "rule-number", "rule-symbol"].forEach((id) => {
+        const li = document.getElementById(id);
+        if (!li) return;
+        li.className = "invalid";
+        li.textContent = li.textContent.replace(/^✔/, "✘");
+    });
+}
+
+function resetAuthModalState() {
+    registerForm.reset();
+    resetRegisterValidation();
+    resetAllPasswordPeeks();
+    setTodayDate();
+    editIdInput.value = "";
+    registerSubmitBtn.textContent = "Δημιουργία Λογαριασμού";
 }
 
 function validateName(input, msgId, label) {
@@ -126,9 +291,8 @@ function validateName(input, msgId, label) {
 
 function validateEmail() {
     const val = emailInput.value.trim().toLowerCase();
-    const editId = editIdInput.value; // "" αν είναι νέα εγγραφή, ή το index αν είναι edit
-    const users = JSON.parse(localStorage.getItem("users") || "[]");
-    const exists = users.some(
+    const editId = editIdInput.value;
+    const exists = readUsers().some(
         (u, idx) => u.email.toLowerCase() === val && String(idx) !== editId
     );
 
@@ -166,7 +330,7 @@ function checkPasswordRules() {
         { id: "rule-length", ok: pw.length >= 8, text: "Τουλάχιστον 8 χαρακτήρες" },
         { id: "rule-letter", ok: /[A-Za-zΑ-Ωα-ω]/.test(pw), text: "Τουλάχιστον ένα γράμμα" },
         { id: "rule-number", ok: /\d/.test(pw), text: "Τουλάχιστον έναν αριθμό" },
-        { id: "rule-symbol", ok: /[!@#$%^&*]/.test(pw), text: "Τουλάχιστον ένα σύμβολο (!@#$%^&*)" },
+        { id: "rule-symbol", ok: /[!@#$%^&*]/.test(pw), text: "Τουλάχιστον ένα σύμβολο (!@#$%^&*)" }
     ];
 
     rules.forEach((rule) => {
@@ -210,84 +374,39 @@ function validateConfirmPassword() {
     return ok;
 }
 
-// live events
-firstNameInput.addEventListener("input", () => validateName(firstNameInput, "firstName-msg", "όνομα"));
-lastNameInput.addEventListener("input", () => validateName(lastNameInput, "lastName-msg", "επώνυμο"));
-emailInput.addEventListener("input", validateEmail);
-roleSelect.addEventListener("change", validateRole);
-regDateInput.addEventListener("change", validateRegDate);
-passwordInput.addEventListener("input", checkPasswordRules);
-confirmPasswordInput.addEventListener("input", validateConfirmPassword);
-
-// submit registration / Αποθήκευση Επεξεργασίας
-registerForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-
-    const allValid =
-        validateName(firstNameInput, "firstName-msg", "όνομα") &
-        validateName(lastNameInput, "lastName-msg", "επώνυμο") &
-        validateEmail() &
-        validateRole() &
-        validateRegDate() &
-        checkPasswordRules() &
-        validateConfirmPassword();
-
-    if (!allValid) return;
-
-    const users = JSON.parse(localStorage.getItem("users") || "[]");
-    const userData = {
-        firstName: firstNameInput.value.trim(),
-        lastName: lastNameInput.value.trim(),
-        email: emailInput.value.trim().toLowerCase(),
-        role: roleSelect.value,
-        regDate: regDateInput.value,
-        password: passwordInput.value,
-    };
-
-    const editId = editIdInput.value;
-    if (editId !== "") {
-        users[Number(editId)] = userData;
-        alert("Οι αλλαγές αποθηκεύτηκαν.");
-    } else {
-        users.push(userData);
-        alert("Επιτυχής εγγραφή.");
-    }
-
-    localStorage.setItem("users", JSON.stringify(users));
-    renderUsers();
-
-    registerForm.reset();
-    resetRegisterValidation();
-    setTodayDate();
-    resetAllPasswordPeeks();
-    editIdInput.value = "";
-    registerSubmitBtn.textContent = "Δημιουργία Λογαριασμού";
-    checkPasswordRules();
-    modal.hidden = true;
-});
-
-function resetRegisterValidation() {
-    registerForm.querySelectorAll("input, select").forEach((el) => {
-        el.classList.remove("is-valid", "is-invalid");
-        el.setCustomValidity("");
-    });
-    registerForm.querySelectorAll(".validation-msg").forEach((msg) => {
-        msg.textContent = "";
-        msg.className = "validation-msg";
-    });
-    ["rule-length", "rule-letter", "rule-number", "rule-symbol"].forEach((id) => {
-        const li = document.getElementById(id);
-        if (!li) return;
-        li.className = "invalid";
-        li.textContent = li.textContent.replace(/^✔/, "✘");
-    });
+function checkEditName(val) {
+    if (!val.trim()) return { ok: false, msg: "Το πεδίο είναι υποχρεωτικό." };
+    if (!NAME_REGEX.test(val.trim())) return { ok: false, msg: "Μόνο κεφαλαία ελληνικά χωρίς τόνους." };
+    return { ok: true, msg: "" };
 }
 
-const userBody = document.getElementById("user-body");
+function checkEditEmail(val, currentIdx) {
+    const clean = val.trim().toLowerCase();
+    const users = readUsers();
+    if (!clean) return { ok: false, msg: "Το email είναι υποχρεωτικό." };
+    if (!EMAIL_REGEX.test(clean)) return { ok: false, msg: "Μη έγκυρη μορφή email." };
+    if (users.some((u, i) => u.email.toLowerCase() === clean && i !== currentIdx)) {
+        return { ok: false, msg: "Αυτό το email υπάρχει ήδη." };
+    }
+    return { ok: true, msg: "" };
+}
+
+function checkEditRole(val) {
+    return val ? { ok: true, msg: "" } : { ok: false, msg: "Επιλέξτε ρόλο." };
+}
+
+function validateEditField(input, msgId, validatorFn) {
+    const res = validatorFn(input.value, Number(editIndexInput.value));
+    input.setCustomValidity(res.ok ? "" : res.msg);
+    setFeedback(input, msgId, res.ok, res.msg);
+    return res.ok;
+}
+
+/* ================== USERS RENDERING ================== */
 
 function renderUsers() {
-    const users = JSON.parse(localStorage.getItem("users") || "[]");
-    userBody.innerHTML = "";
+    const users = readUsers();
+    userBody.replaceChildren();
 
     if (users.length === 0) {
         const tr = document.createElement("tr");
@@ -295,37 +414,22 @@ function renderUsers() {
         td.colSpan = 6;
         td.textContent = "Δεν υπάρχουν αποθηκευμένοι χρήστες";
         td.style.textAlign = "center";
-        tr.appendChild(td);
-        userBody.appendChild(tr);
+        tr.append(td);
+        userBody.append(tr);
         return;
     }
 
     users.forEach((user, index) => {
         const tr = document.createElement("tr");
-
         [user.firstName, user.lastName, user.email, user.role, user.regDate].forEach((val) => {
             const td = document.createElement("td");
             td.textContent = val;
-            tr.appendChild(td);
+            tr.append(td);
         });
-
-        // actions
 
         const tdActions = document.createElement("td");
         const actionButtons = document.createElement("div");
         actionButtons.className = "action-buttons";
-
-        const deleteBtn = document.createElement("button");
-        deleteBtn.type = "button";
-        deleteBtn.textContent = "Διαγραφή";
-        deleteBtn.className = "btn-delete";
-        deleteBtn.addEventListener("click", () => {
-            if (confirm(`Διαγραφή του χρήστη ${user.firstName} ${user.lastName};`)) {
-                users.splice(index, 1);
-                localStorage.setItem("users", JSON.stringify(users));
-                renderUsers();
-            }
-        });
 
         const editBtn = document.createElement("button");
         editBtn.type = "button";
@@ -343,276 +447,29 @@ function renderUsers() {
             validateEditField(editLastName, "edit-lastName-msg", checkEditName);
             validateEditField(editEmail, "edit-email-msg", checkEditEmail);
             validateEditField(editRole, "edit-role-msg", checkEditRole);
-
             editModal.hidden = false;
         });
 
-        actionButtons.appendChild(editBtn);
-        actionButtons.appendChild(deleteBtn);
-        tdActions.appendChild(actionButtons);
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.textContent = "Διαγραφή";
+        deleteBtn.className = "btn-delete";
+        deleteBtn.addEventListener("click", () => {
+            if (!confirm(`Διαγραφή του χρήστη ${user.firstName} ${user.lastName};`)) return;
+            users.splice(index, 1);
+            writeUsers(users);
+            renderUsers();
+        });
 
-        tr.appendChild(tdActions);
-        userBody.appendChild(tr);
+        actionButtons.append(editBtn, deleteBtn);
+        tdActions.append(actionButtons);
+        tr.append(tdActions);
+        userBody.append(tr);
     });
 }
 
-const editModal = document.getElementById("edit-modal");
-const closeEditBtn = document.getElementById("close-edit-btn");
-const editForm = document.getElementById("edit-user-form");
-const editIndexInput = document.getElementById("edit-user-index");
-const editFirstName = document.getElementById("edit-firstName");
-const editLastName = document.getElementById("edit-lastName");
-const editEmail = document.getElementById("edit-email");
-const editRole = document.getElementById("edit-role");
-const editRegDate = document.getElementById("edit-regDate");
+/* ================== PRODUCTS HELPERS & RENDERING ================== */
 
-closeEditBtn.addEventListener("click", () => {
-    editModal.hidden = true;
-    editForm.reset();
-});
-
-function validateEditField(input, msgId, validatorFn) {
-    const res = validatorFn(input.value, Number(editIndexInput.value));
-    input.setCustomValidity(res.ok ? "" : res.msg);
-    setFeedback(input, msgId, res.ok, res.msg);
-    return res.ok;
-}
-
-function checkEditName(val) {
-    if (!val.trim()) return { ok: false, msg: "Το πεδίο είναι υποχρεωτικό." };
-    if (!NAME_REGEX.test(val.trim())) return { ok: false, msg: "Μόνο κεφαλαία ελληνικά χωρίς τόνους." };
-    return { ok: true, msg: "" };
-}
-
-function checkEditEmail(val, currentIdx) {
-    const clean = val.trim().toLowerCase();
-    const users = JSON.parse(localStorage.getItem("users") || "[]");
-    if (!clean) return { ok: false, msg: "Το email είναι υποχρεωτικό." };
-    if (!EMAIL_REGEX.test(clean)) return { ok: false, msg: "Μη έγκυρη μορφή email." };
-    if (users.some((u, i) => u.email.toLowerCase() === clean && i !== currentIdx)) {
-        return { ok: false, msg: "Αυτό το email υπάρχει ήδη." };
-    }
-    return { ok: true, msg: "" };
-}
-
-function checkEditRole(val) {
-    return val ? { ok: true, msg: "" } : { ok: false, msg: "Επιλέξτε ρόλο." };
-}
-
-editFirstName.addEventListener("input", () => validateEditField(editFirstName, "edit-firstName-msg", checkEditName));
-editLastName.addEventListener("input", () => validateEditField(editLastName, "edit-lastName-msg", checkEditName));
-editEmail.addEventListener("input", () => validateEditField(editEmail, "edit-email-msg", checkEditEmail));
-editRole.addEventListener("change", () => validateEditField(editRole, "edit-role-msg", checkEditRole));
-
-editForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const ok =
-        validateEditField(editFirstName, "edit-firstName-msg", checkEditName) &
-        validateEditField(editLastName, "edit-lastName-msg", checkEditName) &
-        validateEditField(editEmail, "edit-email-msg", checkEditEmail) &
-        validateEditField(editRole, "edit-role-msg", checkEditRole);
-
-    if (!ok) return;
-
-    const idx = Number(editIndexInput.value);
-    const users = JSON.parse(localStorage.getItem("users") || "[]");
-    if (!users[idx]) return;
-
-    users[idx] = {
-        ...users[idx],
-        firstName: editFirstName.value.trim(),
-        lastName: editLastName.value.trim(),
-        email: editEmail.value.trim().toLowerCase(),
-        role: editRole.value,
-    };
-
-    localStorage.setItem("users", JSON.stringify(users));
-    renderUsers();
-    editModal.hidden = true;
-    alert("Οι αλλαγές αποθηκεύτηκαν.");
-});
-
-renderUsers();class Product {
-    constructor({ id, name, category, price, availability }) {
-        this.id = id || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-        this.name = String(name).trim();
-        this.category = String(category).trim();
-        this.price = Number(price);
-        this.availability = Number(availability);
-    }
-}
-
-// Διαχειρίζεται προϊόντα, CRUD και μόνιμη αποθήκευση.
-class ProductStore {
-    constructor() {
-        this.storageKey = "products";
-        this.products = this.load();
-    }
-
-    // Φορτώνει τα προϊόντα από το localStorage και απορρίπτει μη έγκυρα δεδομένα.
-    load() {
-        const savedProducts = localStorage.getItem(this.storageKey);
-
-        if (savedProducts === null) {
-            return [];
-        }
-
-        try {
-            const parsedProducts = JSON.parse(savedProducts);
-
-            if (!Array.isArray(parsedProducts)) {
-                throw new Error("Τα αποθηκευμένα προϊόντα δεν έχουν έγκυρη μορφή.");
-            }
-
-            return parsedProducts
-                .map((product) => new Product(product))
-                .filter((product) => this.isValidProduct(product));
-        } catch (error) {
-            console.error("Δεν ήταν δυνατή η ανάγνωση των αποθηκευμένων προϊόντων.", error);
-            localStorage.removeItem(this.storageKey);
-            return [];
-        }
-    }
-
-    // Αποθηκεύει ολόκληρη τη λίστα ως JSON στο localStorage.
-    save() {
-        localStorage.setItem(this.storageKey, JSON.stringify(this.products));
-    }
-
-    // Ελέγχει τα βασικά αριθμητικά και υποχρεωτικά πεδία προϊόντος.
-    isValidProduct(product) {
-        return Boolean(product.name)
-            && Boolean(product.category)
-            && Number.isFinite(product.price)
-            && product.price > 0
-            && Number.isFinite(product.availability)
-            && product.availability >= 0
-            && Number.isInteger(product.availability);
-    }
-
-    // Επιστρέφει αντίγραφο της λίστας ώστε να μην τροποποιείται απευθείας το εσωτερικό array.
-    getAll() {
-        return [...this.products];
-    }
-
-    // Αναζητά ένα προϊόν με βάση το μοναδικό του id.
-    findById(id) {
-        return this.products.find((product) => product.id === id);
-    }
-
-    // Φιλτράρει προϊόντα με βάση λέξη-κλειδί στο όνομά τους.
-    searchByName(query) {
-        const normalizedQuery = query.trim().toLocaleLowerCase();
-
-        return this.products.filter((product) =>
-            product.name.toLocaleLowerCase().includes(normalizedQuery)
-        );
-    }
-
-    // CRUD: προσθέτει έγκυρο προϊόν και αποθηκεύει τη νέα λίστα.
-    add(productData) {
-        const product = productData instanceof Product
-            ? productData
-            : new Product(productData);
-
-        if (!this.isValidProduct(product)) {
-            throw new Error("Τα στοιχεία του προϊόντος δεν είναι έγκυρα.");
-        }
-
-        if (this.findById(product.id)) {
-            throw new Error("Υπάρχει ήδη προϊόν με αυτό το αναγνωριστικό.");
-        }
-
-        this.products.push(product);
-        this.save();
-        return product;
-    }
-
-    // CRUD: ενημερώνει το προϊόν με το συγκεκριμένο id.
-    update(id, changes) {
-        const productIndex = this.products.findIndex((product) => product.id === id);
-
-        if (productIndex === -1) {
-            throw new Error("Το προϊόν που προσπαθείς να ενημερώσεις δεν βρέθηκε.");
-        }
-
-        const updatedProduct = new Product({
-            ...this.products[productIndex],
-            ...changes,
-            id
-        });
-
-        if (!this.isValidProduct(updatedProduct)) {
-            throw new Error("Τα στοιχεία του προϊόντος δεν είναι έγκυρα.");
-        }
-
-        this.products[productIndex] = updatedProduct;
-        this.save();
-        return this.products[productIndex];
-    }
-
-    // CRUD: αφαιρεί το προϊόν και επιστρέφει τα δεδομένα του για πιθανή αναίρεση.
-    delete(id) {
-        const productIndex = this.products.findIndex((product) => product.id === id);
-
-        if (productIndex === -1) {
-            throw new Error("Το προϊόν που προσπαθείς να διαγράψεις δεν βρέθηκε.");
-        }
-
-        const [deletedProduct] = this.products.splice(productIndex, 1);
-        this.save();
-        return deletedProduct;
-    }
-
-    // BONUS αναίρεσης: επαναφέρει προϊόν στην προηγούμενη θέση και ενημερώνει το localStorage.
-    restore(product, index) {
-        if (this.findById(product.id)) {
-            throw new Error("Το προϊόν υπάρχει ήδη στον κατάλογο.");
-        }
-
-        const restoredProduct = product instanceof Product
-            ? product
-            : new Product(product);
-
-        if (!this.isValidProduct(restoredProduct)) {
-            throw new Error("Το προϊόν που προσπαθείς να ανακτήσεις δεν είναι έγκυρο.");
-        }
-
-        const safeIndex = Number.isInteger(index)
-            ? Math.max(0, Math.min(index, this.products.length))
-            : this.products.length;
-        this.products.splice(safeIndex, 0, restoredProduct);
-        this.save();
-        return restoredProduct;
-    }
-}
-
-const productStore = new ProductStore();
-
-// Συνδέσεις των στοιχείων HTML με τις λειτουργίες του πίνακα και της φόρμας.
-const productForm = document.getElementById("product-form");
-const productsTbody = document.getElementById("products-tbody");
-const emptyMessage = document.getElementById("empty-message");
-const productIdInput = document.getElementById("product-id");
-const submitButton = document.getElementById("product-submit-btn");
-const cancelButton = document.getElementById("product-cancel-btn");
-const formStatus = document.getElementById("product-form-status");
-const searchInput = document.getElementById("search-input");
-const categoryFilter = document.getElementById("category-filter");
-const undoBanner = document.getElementById("undo-banner");
-const undoMessage = document.getElementById("undo-message");
-const undoDeleteButton = document.getElementById("undo-delete-btn");
-let sortField = null;
-let sortDirection = "ascending";
-let deletedProduct = null;
-let deletedProductIndex = -1;
-let undoTimer = null;
-const euroFormatter = new Intl.NumberFormat("el-GR", {
-    style: "currency",
-    currency: "EUR"
-});
-
-// Επαναφέρει τη φόρμα στη λειτουργία προσθήκης και καθαρίζει τα μηνύματα.
 function resetProductForm() {
     productForm.reset();
     productIdInput.value = "";
@@ -620,13 +477,9 @@ function resetProductForm() {
     cancelButton.hidden = true;
     formStatus.hidden = true;
     formStatus.textContent = "";
-
-    productForm.querySelectorAll("input").forEach((input) => {
-        input.setCustomValidity("");
-    });
+    productForm.querySelectorAll("input").forEach((input) => input.setCustomValidity(""));
 }
 
-// Ελέγχει τιμή και διαθεσιμότητα και χρησιμοποιεί το Constraint Validation API.
 function validateProductForm() {
     const nameInput = productForm.elements.namedItem("productName");
     const priceInput = productForm.elements.namedItem("productPrice");
@@ -656,69 +509,26 @@ function validateProductForm() {
     return productForm.checkValidity();
 }
 
-function setPasswordVisibility(inputId, visible) {
-    const input = document.getElementById(inputId);
-    if (!input) return;
-    input.type = visible ? "text" : "password";
-}
-
-function resetAllPasswordPeeks() {
-    document.querySelectorAll(".peek-btn").forEach((btn) => {
-        btn.classList.remove("is-peeking");
-        setPasswordVisibility(btn.dataset.target, false);
-    });
-}
-
-document.querySelectorAll(".peek-btn").forEach((btn) => {
-    const targetId = btn.dataset.target;
-
-    const show = (e) => {
-        e.preventDefault();
-        btn.classList.add("is-peeking");
-        setPasswordVisibility(targetId, true);
-    };
-
-    const hide = () => {
-        btn.classList.remove("is-peeking");
-        setPasswordVisibility(targetId, false);
-    };
-
-    btn.addEventListener("pointerdown", show);
-    btn.addEventListener("pointerup", hide);
-    btn.addEventListener("pointerleave", hide);
-    btn.addEventListener("pointercancel", hide);
-});
-
-window.addEventListener("pointerup", resetAllPasswordPeeks);
-window.addEventListener("blur", resetAllPasswordPeeks);
-
-// BONUS αναίρεσης: κρύβει την ειδοποίηση και ακυρώνει το χρονόμετρο.
 function hideUndoBanner() {
     if (undoTimer) {
         clearTimeout(undoTimer);
         undoTimer = null;
     }
-
     deletedProduct = null;
     deletedProductIndex = -1;
     undoBanner.hidden = true;
 }
 
-// BONUS αναίρεσης: εμφανίζει την επιλογή επαναφοράς για επτά δευτερόλεπτα.
 function showUndoBanner(product, index) {
     deletedProduct = product;
     deletedProductIndex = index;
     undoMessage.textContent = `Το προϊόν «${product.name}» διαγράφηκε.`;
     undoBanner.hidden = false;
 
-    if (undoTimer) {
-        clearTimeout(undoTimer);
-    }
-
+    if (undoTimer) clearTimeout(undoTimer);
     undoTimer = setTimeout(hideUndoBanner, 7000);
 }
 
-// Συνδυάζει αναζήτηση, φίλτρο κατηγορίας και ταξινόμηση.
 function getVisibleProducts() {
     let products = productStore.searchByName(searchInput.value);
 
@@ -733,7 +543,6 @@ function getVisibleProducts() {
             const comparison = typeof firstValue === "number"
                 ? firstValue - secondValue
                 : firstValue.localeCompare(secondValue, "el", { sensitivity: "base" });
-
             return sortDirection === "ascending" ? comparison : -comparison;
         });
     }
@@ -741,7 +550,6 @@ function getVisibleProducts() {
     return products;
 }
 
-// Ενημερώνει τα βέλη και την προσβάσιμη ένδειξη της ενεργής ταξινόμησης.
 function updateSortIndicators() {
     document.querySelectorAll("button[data-sort]").forEach((button) => {
         const indicator = button.querySelector(".sort-indicator");
@@ -760,23 +568,31 @@ function updateSortIndicators() {
     });
 }
 
-// Ξαναδημιουργεί τις γραμμές του πίνακα και το μήνυμα μηδενικών αποτελεσμάτων.
 function renderProducts(products = getVisibleProducts()) {
     productsTbody.replaceChildren();
     emptyMessage.hidden = products.length > 0;
 
-    products.forEach((product) => {
+    if (products.length === 0) {
+        if (productsPagination) productsPagination.hidden = true;
+        return;
+    }
+
+    const totalPages = Math.max(1, Math.ceil(products.length / PRODUCTS_PER_PAGE));
+    if (currentProductPage > totalPages) currentProductPage = totalPages;
+
+    const start = (currentProductPage - 1) * PRODUCTS_PER_PAGE;
+    const pageProducts = products.slice(start, start + PRODUCTS_PER_PAGE);
+
+    pageProducts.forEach((product) => {
         const row = document.createElement("tr");
         row.dataset.productId = product.id;
 
-        const values = [
+        [
             product.name,
             product.category,
             euroFormatter.format(product.price),
             `${product.availability} τεμ.`
-        ];
-
-        values.forEach((value) => {
+        ].forEach((value) => {
             const cell = document.createElement("td");
             cell.textContent = value;
             row.append(cell);
@@ -785,6 +601,7 @@ function renderProducts(products = getVisibleProducts()) {
         const actionsCell = document.createElement("td");
         const actionButtons = document.createElement("div");
         actionButtons.className = "action-buttons";
+
         const editButton = document.createElement("button");
         editButton.type = "button";
         editButton.dataset.action = "edit";
@@ -802,12 +619,180 @@ function renderProducts(products = getVisibleProducts()) {
         row.append(actionsCell);
         productsTbody.append(row);
     });
+
+    if (productsPagination) {
+        productsPagination.hidden = totalPages <= 1;
+        productsPageInfo.textContent = `Σελίδα ${currentProductPage} από ${totalPages} (${products.length} προϊόντα)`;
+        productsPrevPageBtn.disabled = currentProductPage <= 1;
+        productsNextPageBtn.disabled = currentProductPage >= totalPages;
+    }
 }
 
-// Υποβολή φόρμας: επικύρωση, προσθήκη/επεξεργασία, αποθήκευση και μήνυμα επιτυχίας.
+/* ================== EVENT LISTENERS ================== */
+
+// Password hold-to-reveal
+document.querySelectorAll(".peek-btn").forEach((btn) => {
+    const targetId = btn.dataset.target;
+    const show = (e) => {
+        e.preventDefault();
+        btn.classList.add("is-peeking");
+        setPasswordVisibility(targetId, true);
+    };
+    const hide = () => {
+        btn.classList.remove("is-peeking");
+        setPasswordVisibility(targetId, false);
+    };
+
+    btn.addEventListener("pointerdown", show);
+    btn.addEventListener("pointerup", hide);
+    btn.addEventListener("pointerleave", hide);
+    btn.addEventListener("pointercancel", hide);
+});
+window.addEventListener("pointerup", resetAllPasswordPeeks);
+window.addEventListener("blur", resetAllPasswordPeeks);
+
+// Auth modal & tabs
+openAuthBtn.addEventListener("click", () => {
+    authModal.hidden = false;
+});
+
+closeAuthBtn.addEventListener("click", () => {
+    authModal.hidden = true;
+    resetAuthModalState();
+});
+
+tabLogin.addEventListener("click", () => {
+    tabLogin.classList.add("active");
+    tabRegister.classList.remove("active");
+    loginForm.hidden = false;
+    registerForm.hidden = true;
+    resetAllPasswordPeeks();
+});
+
+tabRegister.addEventListener("click", () => {
+    tabRegister.classList.add("active");
+    tabLogin.classList.remove("active");
+    registerForm.hidden = false;
+    loginForm.hidden = true;
+    resetAuthModalState();
+});
+
+// Login
+loginEmailInput.addEventListener("input", () => (loginErrorMsg.hidden = true));
+loginPasswordInput.addEventListener("input", () => (loginErrorMsg.hidden = true));
+
+loginForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const email = loginEmailInput.value.trim().toLowerCase();
+    const password = loginPasswordInput.value;
+
+    const foundUser = readUsers().find(
+        (u) => u.email.toLowerCase() === email && u.password === password
+    );
+
+    if (foundUser) {
+        loginErrorMsg.hidden = true;
+        alert(`Καλώς ήρθατε, ${foundUser.firstName}!`);
+        loginForm.reset();
+        resetAllPasswordPeeks();
+        authModal.hidden = true;
+    } else {
+        loginErrorMsg.hidden = false;
+    }
+});
+
+// Register live validation & submit
+firstNameInput.addEventListener("input", () => validateName(firstNameInput, "firstName-msg", "όνομα"));
+lastNameInput.addEventListener("input", () => validateName(lastNameInput, "lastName-msg", "επώνυμο"));
+emailInput.addEventListener("input", validateEmail);
+roleSelect.addEventListener("change", validateRole);
+regDateInput.addEventListener("change", validateRegDate);
+passwordInput.addEventListener("input", checkPasswordRules);
+confirmPasswordInput.addEventListener("input", validateConfirmPassword);
+
+registerForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const allValid =
+        validateName(firstNameInput, "firstName-msg", "όνομα")
+        & validateName(lastNameInput, "lastName-msg", "επώνυμο")
+        & validateEmail()
+        & validateRole()
+        & validateRegDate()
+        & checkPasswordRules()
+        & validateConfirmPassword();
+
+    if (!allValid) return;
+
+    const users = readUsers();
+    const userData = {
+        firstName: firstNameInput.value.trim(),
+        lastName: lastNameInput.value.trim(),
+        email: emailInput.value.trim().toLowerCase(),
+        role: roleSelect.value,
+        regDate: regDateInput.value,
+        password: passwordInput.value
+    };
+
+    const editId = editIdInput.value;
+    if (editId !== "") {
+        users[Number(editId)] = userData;
+        alert("Οι αλλαγές αποθηκεύτηκαν.");
+    } else {
+        users.push(userData);
+        alert("Επιτυχής εγγραφή.");
+    }
+
+    writeUsers(users);
+    renderUsers();
+    resetAuthModalState();
+    checkPasswordRules();
+    authModal.hidden = true;
+});
+
+// Edit user modal
+closeEditBtn.addEventListener("click", () => {
+    editModal.hidden = true;
+    editForm.reset();
+});
+
+editFirstName.addEventListener("input", () => validateEditField(editFirstName, "edit-firstName-msg", checkEditName));
+editLastName.addEventListener("input", () => validateEditField(editLastName, "edit-lastName-msg", checkEditName));
+editEmail.addEventListener("input", () => validateEditField(editEmail, "edit-email-msg", checkEditEmail));
+editRole.addEventListener("change", () => validateEditField(editRole, "edit-role-msg", checkEditRole));
+
+editForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const ok =
+        validateEditField(editFirstName, "edit-firstName-msg", checkEditName)
+        & validateEditField(editLastName, "edit-lastName-msg", checkEditName)
+        & validateEditField(editEmail, "edit-email-msg", checkEditEmail)
+        & validateEditField(editRole, "edit-role-msg", checkEditRole);
+
+    if (!ok) return;
+
+    const idx = Number(editIndexInput.value);
+    const users = readUsers();
+    if (!users[idx]) return;
+
+    users[idx] = {
+        ...users[idx],
+        firstName: editFirstName.value.trim(),
+        lastName: editLastName.value.trim(),
+        email: editEmail.value.trim().toLowerCase(),
+        role: editRole.value
+    };
+
+    writeUsers(users);
+    renderUsers();
+    editModal.hidden = true;
+    alert("Οι αλλαγές αποθηκεύτηκαν.");
+});
+
+// Products form, filters, sort & pagination
 productForm.addEventListener("submit", (event) => {
     event.preventDefault();
-
     if (!validateProductForm()) {
         productForm.reportValidity();
         return;
@@ -823,7 +808,7 @@ productForm.addEventListener("submit", (event) => {
     };
 
     try {
-        if (productIdInput.value) {
+        if (isEditing) {
             productStore.update(productIdInput.value, productData);
         } else {
             productStore.add(productData);
@@ -844,24 +829,16 @@ productForm.addEventListener("submit", (event) => {
 ["productName", "productPrice", "productAvailability"].forEach((fieldName) => {
     productForm.elements.namedItem(fieldName).addEventListener("input", validateProductForm);
 });
-
-// Επανελέγχει τη φόρμα καθώς ο χρήστης αλλάζει τα πεδία.
 productForm.elements.namedItem("productCategory").addEventListener("change", validateProductForm);
 
-// Χειρίζεται τα κουμπιά επεξεργασίας και διαγραφής κάθε γραμμής.
 productsTbody.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-action]");
+    if (!button) return;
 
-    if (!button) {
-        return;
-    }
-
-    const row = button.closest("tr");
-    const productId = row.dataset.productId;
+    const productId = button.closest("tr").dataset.productId;
 
     if (button.dataset.action === "edit") {
         const product = productStore.findById(productId);
-
         if (!product) {
             throw new Error("Το προϊόν που προσπαθείς να επεξεργαστείς δεν βρέθηκε.");
         }
@@ -879,36 +856,24 @@ productsTbody.addEventListener("click", (event) => {
 
     if (button.dataset.action === "delete") {
         const product = productStore.findById(productId);
-
         if (!product) {
             throw new Error("Το προϊόν που προσπαθείς να διαγράψεις δεν βρέθηκε.");
         }
+        if (!confirm(`Να διαγραφεί το προϊόν «${product.name}»;`)) return;
 
-        if (!confirm(`Να διαγραφεί το προϊόν «${product.name}»;`)) {
-            return;
-        }
-
-        const deletedProductIndex = productStore.products.findIndex(
-            (storedProduct) => storedProduct.id === productId
-        );
+        const deletedIdx = productStore.products.findIndex((stored) => stored.id === productId);
         productStore.delete(productId);
-        showUndoBanner(product, deletedProductIndex);
+        showUndoBanner(product, deletedIdx);
 
-        if (productIdInput.value === productId) {
-            resetProductForm();
-        }
-
+        if (productIdInput.value === productId) resetProductForm();
         renderProducts();
     }
 });
 
 cancelButton.addEventListener("click", resetProductForm);
 
-// BONUS αναίρεσης: επαναφέρει το προϊόν πριν λήξει η ειδοποίηση.
 undoDeleteButton.addEventListener("click", () => {
-    if (!deletedProduct) {
-        return;
-    }
+    if (!deletedProduct) return;
 
     try {
         productStore.restore(deletedProduct, deletedProductIndex);
@@ -920,11 +885,16 @@ undoDeleteButton.addEventListener("click", () => {
     }
 });
 
-// Ανανεώνει τα αποτελέσματα όταν αλλάζει αναζήτηση ή φίλτρο.
-searchInput.addEventListener("input", () => renderProducts());
-categoryFilter.addEventListener("change", () => renderProducts());
+searchInput.addEventListener("input", () => {
+    currentProductPage = 1;
+    renderProducts();
+});
 
-// Κάθε πάτημα αλλάζει πεδίο ταξινόμησης ή εναλλάσσει αύξουσα/φθίνουσα σειρά.
+categoryFilter.addEventListener("change", () => {
+    currentProductPage = 1;
+    renderProducts();
+});
+
 document.querySelectorAll("button[data-sort]").forEach((button) => {
     button.addEventListener("click", () => {
         if (sortField === button.dataset.sort) {
@@ -934,10 +904,26 @@ document.querySelectorAll("button[data-sort]").forEach((button) => {
             sortDirection = "ascending";
         }
 
+        currentProductPage = 1;
         updateSortIndicators();
         renderProducts();
     });
 });
 
-// Αρχική εμφάνιση προϊόντων κατά το άνοιγμα της σελίδας.
+productsPrevPageBtn?.addEventListener("click", () => {
+    if (currentProductPage > 1) {
+        currentProductPage -= 1;
+        renderProducts();
+    }
+});
+
+productsNextPageBtn?.addEventListener("click", () => {
+    currentProductPage += 1;
+    renderProducts();
+});
+
+/* ================== INITIALIZATION ================== */
+
+setTodayDate();
+renderUsers();
 renderProducts();

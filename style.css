@@ -1,3 +1,5 @@
+/* ================== RESET & BASE ================== */
+
 *,
 *::before,
 *::after {
@@ -6,24 +8,30 @@
 
 html,
 body {
+    margin: 0;
     overflow-x: clip;
-    margin: 0;
 }
+
 body {
-    margin: 0;
     color: #242424;
     background: #f5f6f8;
     font-family: Arial, sans-serif;
-    line-height: 1.5;  
+    line-height: 1.5;
 }
+
+[hidden] {
+    display: none !important;
+}
+
+/* ================== LAYOUT (HEADER, MAIN, FOOTER) ================== */
 
 .site-header,
 .site-footer {
+    width: 100%;
+    min-width: 0;
     padding: 1rem max(1rem, calc((100% - 1100px) / 2));
     background: #263b59;
     color: #fff;
-    width: 100%;
-    min-width: 0;
 }
 
 .site-header {
@@ -31,8 +39,6 @@ body {
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    width: 100%;
-    min-width: 0;
 }
 
 .site-header h1,
@@ -40,32 +46,17 @@ body {
     margin: 0;
 }
 
-#open-auth-btn {
-    min-height: 2.5rem;
-    padding: 0.5rem 0.9rem;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    border-radius: 0.35rem;
-    background: #fff;
-    color: #24364e;
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-#open-auth-btn:hover {
-    background: #eaf0f7;
-}
-
 main {
     width: min(1100px, calc(100% - 2rem));
+    min-width: 0;
     margin: 2rem auto;
     display: grid;
     gap: 1.5rem;
-    min-width: 0;
 }
 
 .card,
 .sub-card {
+    min-width: 0;
     padding: 1.25rem;
     border: 1px solid #d9dee7;
     border-radius: 0.6rem;
@@ -77,11 +68,17 @@ main {
     background: #f9fafc;
 }
 
+/* ================== FORMS, BUTTONS & VALIDATION ================== */
+
 .form-grid,
 .controls-bar {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
+}
+
+.controls-bar {
+    margin-top: 1rem;
 }
 
 .form-group {
@@ -121,22 +118,27 @@ button:focus-visible {
     outline-offset: 2px;
 }
 
-.form-actions,
-.controls-bar {
-    margin-top: 1rem;
-}
-
 .form-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.65rem;
+    margin-top: 1rem;
 }
 
-/*Ξεχωρίζει το μήνυμα επιτυχούς αποθήκευσης της φόρμας προϊόντος. */
 .form-status {
     margin: 0.75rem 0 0;
     color: #176b36;
     font-weight: 600;
+}
+
+.btn,
+.btn-submit,
+.btn-edit,
+.btn-delete,
+#open-auth-btn {
+    border-radius: 0.35rem;
+    font: inherit;
+    cursor: pointer;
 }
 
 .btn {
@@ -146,27 +148,49 @@ button:focus-visible {
     min-height: 2.5rem;
     padding: 0.5rem 0.85rem;
     border: 1px solid transparent;
-    border-radius: 0.35rem;
-    font: inherit;
-    cursor: pointer;
 }
 
-.btn-primary {
+.btn-primary,
+.btn-submit {
     background: #245c9c;
     color: #fff;
 }
 
-.btn-secondary {
-    border-color: #9aa8ba;
+.btn-secondary,
+.btn-edit {
+    border: 1px solid #9aa8ba;
     background: #fff;
     color: #24364e;
 }
 
-.btn-small {
+.btn-small,
+.btn-delete {
     min-height: 2rem;
-    padding: 0.3rem 0.6rem;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid transparent;
     background: #a52e38;
     color: #fff;
+}
+
+.btn-submit {
+    width: 100%;
+    min-height: 2.65rem;
+    padding: 0.65rem 1rem;
+    border: 1px solid transparent;
+    font-weight: 700;
+}
+
+#open-auth-btn {
+    min-height: 2.5rem;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: #fff;
+    color: #24364e;
+    font-weight: 600;
+}
+
+#open-auth-btn:hover {
+    background: #eaf0f7;
 }
 
 .btn:hover,
@@ -176,12 +200,94 @@ button:focus-visible {
     filter: brightness(0.94);
 }
 
-/* Πίνακες (Προϊόντα & Χρήστες) */
+.validation-msg {
+    font-size: 0.82rem;
+    min-height: 1rem;
+}
+
+.validation-msg.valid,
+.pw-rules .valid {
+    color: #1f7a3e;
+    font-weight: 600;
+}
+
+.validation-msg.invalid,
+.pw-rules .invalid,
+#login-error-msg {
+    color: #a52e38;
+}
+
+#login-error-msg {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+}
+
+.form-group input.is-valid,
+.form-group select.is-valid {
+    border-color: #1f7a3e;
+}
+
+.form-group input.is-invalid,
+.form-group select.is-invalid {
+    border-color: #a52e38;
+}
+
+.pw-rules {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin: 0.25rem 0 1rem;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid #d9dee7;
+    border-radius: 0.35rem;
+    background: #f9fafc;
+    font-size: 0.85rem;
+}
+
+/* ================== PASSWORD PEEK ================== */
+
+.password-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-field input {
+    padding-right: 2.6rem;
+}
+
+.peek-btn {
+    position: absolute;
+    right: 0.35rem;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid #aeb8c7;
+    border-radius: 0.3rem;
+    background: #f9fafc;
+    color: #24364e;
+    font-size: 0.95rem;
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+}
+
+.peek-btn:hover,
+.peek-btn.is-peeking {
+    background: #eaf0f7;
+    border-color: #245c9c;
+}
+
+/* ================== TABLES, SORTING & PAGINATION ================== */
+
 .table-responsive,
 .table {
     max-width: 100%;
-    overflow-x: auto;
     min-width: 0;
+    overflow-x: auto;
 }
 
 #products-table,
@@ -219,16 +325,6 @@ button:focus-visible {
     background: #f8f9fb;
 }
 
-.btn-edit,
-.btn-delete {
-    min-height: 2rem;
-    padding: 0.3rem 0.65rem;
-    border-radius: 0.35rem;
-    font: inherit;
-    cursor: pointer;
-}
-
-/* Ενιαίο μέγεθος και κενό ανάμεσα στις ενέργειες και στους δύο πίνακες. */
 .action-buttons {
     display: flex;
     gap: 0.5rem;
@@ -241,19 +337,6 @@ button:focus-visible {
     width: 8.5rem;
     min-height: 2.4rem;
     padding: 0.35rem 0.5rem;
-    box-sizing: border-box;
-}
-
-.btn-edit {
-    border: 1px solid #9aa8ba;
-    background: #fff;
-    color: #24364e;
-}
-
-.btn-delete {
-    border: 1px solid transparent;
-    background: #a52e38;
-    color: #fff;
 }
 
 .sortable {
@@ -283,6 +366,22 @@ button:focus-visible {
     text-align: center;
 }
 
+.pagination-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.page-info {
+    font-weight: 600;
+    color: #24364e;
+}
+
+/* ================== UNDO BANNER ================== */
+
 .undo-banner {
     display: flex;
     align-items: center;
@@ -294,33 +393,30 @@ button:focus-visible {
     background: #fff3cd;
 }
 
-/* Modals (Auth & Edit User) */
+/* ================== MODALS ================== */
+
 .modal-overlay {
     position: fixed;
     inset: 0;
     z-index: 1000;
-    background: rgba(36, 54, 78, 0.55);
     display: flex;
     justify-content: center;
     align-items: center;
     padding: 1rem;
-}
-
-.modal-overlay[hidden] {
-    display: none;
+    background: rgba(36, 54, 78, 0.55);
 }
 
 .modal-content {
-    background: #fff;
-    color: #242424;
-    padding: 1.5rem;
-    border: 1px solid #d9dee7;
-    border-radius: 0.6rem;
+    position: relative;
     width: 100%;
     max-width: 440px;
     max-height: 90vh;
     overflow-y: auto;
-    position: relative;
+    padding: 1.5rem;
+    border: 1px solid #d9dee7;
+    border-radius: 0.6rem;
+    background: #fff;
+    color: #242424;
 }
 
 .modal-content h2 {
@@ -360,12 +456,12 @@ button:focus-visible {
     min-height: 2.5rem;
     padding: 0.5rem 0.75rem;
     border: 1px solid #9aa8ba;
+    border-radius: 0.35rem;
     background: #f9fafc;
     color: #24364e;
-    border-radius: 0.35rem;
-    cursor: pointer;
     font: inherit;
     font-weight: 700;
+    cursor: pointer;
 }
 
 .tab-btn.active {
@@ -374,112 +470,7 @@ button:focus-visible {
     border-color: #245c9c;
 }
 
-.btn-submit {
-    width: 100%;
-    min-height: 2.65rem;
-    padding: 0.65rem 1rem;
-    background: #245c9c;
-    color: #fff;
-    border: 1px solid transparent;
-    border-radius: 0.35rem;
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.pw-rules {
-    list-style: none;
-    padding: 0.65rem 0.8rem;
-    margin: 0.25rem 0 1rem;
-    border: 1px solid #d9dee7;
-    border-radius: 0.35rem;
-    background: #f9fafc;
-    font-size: 0.85rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-}
-
-.pw-rules .valid {
-    color: #1f7a3e;
-    font-weight: 600;
-}
-
-.pw-rules .invalid {
-    color: #a52e38;
-}
-
-#login-error-msg {
-    display: block;
-    color: #a52e38;
-    font-weight: 600;
-    margin-bottom: 0.75rem;
-}
-
-#login-error-msg[hidden] {
-    display: none;
-}
-
-.validation-msg {
-    font-size: 0.82rem;
-    min-height: 1rem;
-}
-
-.validation-msg.valid {
-    color: #1f7a3e;
-    font-weight: 600;
-}
-
-.validation-msg.invalid {
-    color: #a52e38;
-}
-
-.form-group input.is-valid,
-.form-group select.is-valid {
-    border-color: #1f7a3e;
-}
-
-.form-group input.is-invalid,
-.form-group select.is-invalid {
-    border-color: #a52e38;
-}
-
-[hidden] {
-    display: none !important;
-}
-
-.password-field {
-    position: relative;
-    display: flex;
-    align-items: center;
-}
-
-.password-field input {
-    padding-right: 2.6rem;
-}
-
-.peek-btn {
-    position: absolute;
-    right: 0.35rem;
-    width: 2rem;
-    height: 2rem;
-    border: 1px solid #aeb8c7;
-    border-radius: 0.3rem;
-    background: #f9fafc;
-    color: #24364e;
-    font-size: 0.95rem;
-    line-height: 1;
-    cursor: pointer;
-    user-select: none;
-    -webkit-user-select: none;
-    touch-action: none;
-}
-
-.peek-btn:hover,
-.peek-btn.is-peeking {
-    background: #eaf0f7;
-    border-color: #245c9c;
-}
+/* ================== RESPONSIVE ================== */
 
 @media (max-width: 640px) {
     main {
@@ -490,7 +481,6 @@ button:focus-visible {
     .card,
     .sub-card {
         padding: 0.85rem;
-        min-width: 0;
     }
 
     .form-grid,
@@ -509,13 +499,9 @@ button:focus-visible {
 
     .site-header {
         flex-wrap: wrap;
-        width: 100%;
-        min-width: 0;
     }
 
     .site-footer {
         padding: 1rem;
-        width: 100%;
-        min-width: 0;
     }
 }
