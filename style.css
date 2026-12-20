@@ -228,6 +228,23 @@ button:focus-visible {
     cursor: pointer;
 }
 
+/* Ενιαίο μέγεθος και κενό ανάμεσα στις ενέργειες και στους δύο πίνακες. */
+#products-table td:last-child > button,
+#user-table td:last-child > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 8.5rem;
+    min-height: 2.4rem;
+    padding: 0.35rem 0.5rem;
+    box-sizing: border-box;
+}
+
+#products-table td:last-child > button + button,
+#user-table td:last-child > button + button {
+    margin-left: 0.5rem;
+}
+
 .btn-edit {
     border: 1px solid #9aa8ba;
     background: #fff;

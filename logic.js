@@ -329,7 +329,6 @@ function renderUsers() {
         editBtn.type = "button";
         editBtn.textContent = "Επεξεργασία";
         editBtn.className = "btn-edit";
-        editBtn.style.marginRight = "6px";
         editBtn.addEventListener("click", () => {
             editIndexInput.value = String(index);
             editFirstName.value = user.firstName;
