@@ -320,11 +320,11 @@ function renderUsers() {
             }
         });
 
+        //Και τα δύο κουμπιά ενεργειών παίρνουν κοινές διαστάσεις από το CSS.
         const editBtn = document.createElement("button");
         editBtn.type = "button";
         editBtn.textContent = "Επεξεργασία";
         editBtn.className = "btn-edit";
-        editBtn.style.marginRight = "6px";
         editBtn.addEventListener("click", () => {
             editIndexInput.value = String(index);
             editFirstName.value = user.firstName;

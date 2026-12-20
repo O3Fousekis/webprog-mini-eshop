@@ -229,6 +229,19 @@ button:focus-visible {
     color: #fff;
 }
 
+/*Κρατά τα κουμπιά ενεργειών ίσα και με σταθερό κενό μεταξύ τους. */
+.table td:last-child button,
+.table-responsive td:last-child button {
+    width: 8rem;
+    min-height: 2.5rem;
+    padding: 0.5rem 0.65rem;
+}
+
+.table td:last-child button + button,
+.table-responsive td:last-child button + button {
+    margin-left: 0.5rem;
+}
+
 .sortable {
     display: inline-flex;
     align-items: center;
