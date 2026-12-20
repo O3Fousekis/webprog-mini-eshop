@@ -122,6 +122,13 @@ button:focus-visible {
     gap: 0.65rem;
 }
 
+/*Ξεχωρίζει το μήνυμα επιτυχούς αποθήκευσης της φόρμας προϊόντος. */
+.form-status {
+    margin: 0.75rem 0 0;
+    color: #176b36;
+    font-weight: 600;
+}
+
 .btn {
     display: inline-flex;
     align-items: center;
