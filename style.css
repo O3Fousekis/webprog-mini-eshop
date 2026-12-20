@@ -30,8 +30,8 @@ body {
     width: 100%;
     min-width: 0;
     padding: 1rem max(1rem, calc((100% - 1100px) / 2));
-    background: #263b59;
-    color: #fff;
+    background: #ffa600c8;
+    color: #28282B;
 }
 
 .site-header {
@@ -152,7 +152,7 @@ button:focus-visible {
 
 .btn-primary,
 .btn-submit {
-    background: #245c9c;
+    background: #36454F;
     color: #fff;
 }
 
@@ -278,7 +278,7 @@ button:focus-visible {
 .peek-btn:hover,
 .peek-btn.is-peeking {
     background: #eaf0f7;
-    border-color: #245c9c;
+    border-color: #36454F;
 }
 
 /* ================== TABLES, SORTING & PAGINATION ================== */
@@ -465,9 +465,9 @@ button:focus-visible {
 }
 
 .tab-btn.active {
-    background: #245c9c;
+    background: #36454F;
     color: #fff;
-    border-color: #245c9c;
+    border-color: #36454F;
 }
 
 /* ================== RESPONSIVE ================== */
