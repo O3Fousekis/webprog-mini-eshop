@@ -186,9 +186,12 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="login-password">Password</label>
-                    <input type="password" id="login-password" required placeholder="Κωδικός πρόσβασης" />
-                    <small class="validation-msg" id="login-password-msg"></small>
+                  <label for="login-password">Password</label>
+                  <div class="password-field">
+                      <input type="password" id="login-password" required placeholder="Κωδικός πρόσβασης" />
+                      <button type="button" class="peek-btn" data-target="login-password" aria-label="Κράτησε πατημένο για εμφάνιση κωδικού" title="Κράτησε πατημένο για εμφάνιση">👁</button>
+                  </div>
+                  <small class="validation-msg" id="login-password-msg"></small>
                 </div>
 
                 <small class="validation-msg invalid" id="login-error-msg" hidden>Το e-mail / κωδικός πρόσβασης είναι εσφαλμένα</small>
@@ -255,27 +258,33 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="password">Password</label>
-                    <input
-                        type="password"
-                        id="password"
-                        required
-                        minlength="8"
-                        pattern="^(?=.*[A-Za-zΑ-Ωα-ω])(?=.*\d)(?=.*[!@#$%^&*]).{8,}$"
-                        placeholder="Κωδικός πρόσβασης"
-                    />
-                    <small class="validation-msg" id="password-msg"></small>
+                  <label for="password">Password</label>
+                  <div class="password-field">
+                      <input
+                          type="password"
+                          id="password"
+                          required
+                          minlength="8"
+                          pattern="^(?=.*[A-Za-zΑ-Ωα-ω])(?=.*\d)(?=.*[!@#$%^&*]).{8,}$"
+                          placeholder="Κωδικός πρόσβασης"
+                      />
+                      <button type="button" class="peek-btn" data-target="password" aria-label="Κράτησε πατημένο για εμφάνιση κωδικού" title="Κράτησε πατημένο για εμφάνιση">👁</button>
+                  </div>
+                  <small class="validation-msg" id="password-msg"></small>
                 </div>
 
                 <div class="form-group">
-                    <label for="confirmPassword">Επιβεβαίωση Password</label>
-                    <input
-                        type="password"
-                        id="confirmPassword"
-                        required
-                        placeholder="Επαναλάβετε το password"
-                    />
-                    <small class="validation-msg" id="confirmPassword-msg"></small>
+                  <label for="confirmPassword">Επιβεβαίωση Password</label>
+                  <div class="password-field">
+                      <input
+                          type="password"
+                          id="confirmPassword"
+                          required
+                          placeholder="Επαναλάβετε το password"
+                      />
+                      <button type="button" class="peek-btn" data-target="confirmPassword" aria-label="Κράτησε πατημένο για εμφάνιση κωδικού" title="Κράτησε πατημένο για εμφάνιση">👁</button>
+                  </div>
+                  <small class="validation-msg" id="confirmPassword-msg"></small>
                 </div>
 
                 <ul class="pw-rules" id="pw-rules">

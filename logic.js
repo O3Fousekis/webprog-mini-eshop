@@ -13,6 +13,7 @@ closeButton.addEventListener("click", () => {
     setTodayDate();
     editIdInput.value = "";
     registerSubmitBtn.textContent = "Δημιουργία Λογαριασμού";
+    resetAllPasswordPeeks();
 });
 
 //auth window
@@ -27,6 +28,7 @@ tabLogin.addEventListener("click", () => {
     tabRegister.classList.remove("active");
     loginForm.hidden = false;
     registerForm.hidden = true;
+    resetAllPasswordPeeks();
 });
 
 tabRegister.addEventListener("click", () => {
@@ -37,6 +39,7 @@ tabRegister.addEventListener("click", () => {
     registerForm.reset();
     resetRegisterValidation();
     if (editIdInput.value === "") setTodayDate();
+    resetAllPasswordPeeks();
 });
 
 // login window
@@ -63,6 +66,7 @@ loginForm.addEventListener("submit", (e) => {
             loginErrorMsg.hidden = true;
             alert(`Καλώς ήρθατε, ${foundUser.firstName}!`);
             loginForm.reset();
+            resetAllPasswordPeeks();
             modal.hidden = true;
         } else {
             loginErrorMsg.hidden = false;
@@ -255,6 +259,7 @@ registerForm.addEventListener("submit", (e) => {
     registerForm.reset();
     resetRegisterValidation();
     setTodayDate();
+    resetAllPasswordPeeks();
     editIdInput.value = "";
     registerSubmitBtn.textContent = "Δημιουργία Λογαριασμού";
     checkPasswordRules();
@@ -648,6 +653,42 @@ function validateProductForm() {
 
     return productForm.checkValidity();
 }
+
+function setPasswordVisibility(inputId, visible) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    input.type = visible ? "text" : "password";
+}
+
+function resetAllPasswordPeeks() {
+    document.querySelectorAll(".peek-btn").forEach((btn) => {
+        btn.classList.remove("is-peeking");
+        setPasswordVisibility(btn.dataset.target, false);
+    });
+}
+
+document.querySelectorAll(".peek-btn").forEach((btn) => {
+    const targetId = btn.dataset.target;
+
+    const show = (e) => {
+        e.preventDefault();
+        btn.classList.add("is-peeking");
+        setPasswordVisibility(targetId, true);
+    };
+
+    const hide = () => {
+        btn.classList.remove("is-peeking");
+        setPasswordVisibility(targetId, false);
+    };
+
+    btn.addEventListener("pointerdown", show);
+    btn.addEventListener("pointerup", hide);
+    btn.addEventListener("pointerleave", hide);
+    btn.addEventListener("pointercancel", hide);
+});
+
+window.addEventListener("pointerup", resetAllPasswordPeeks);
+window.addEventListener("blur", resetAllPasswordPeeks);
 
 // BONUS αναίρεσης: κρύβει την ειδοποίηση και ακυρώνει το χρονόμετρο.
 function hideUndoBanner() {
